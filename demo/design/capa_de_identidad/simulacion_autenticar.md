@@ -28,9 +28,11 @@ Al seleccionar un proveedor, la demo muestra una pantalla que imita la aparienci
 
 El campo de CUIL viene precargado con un CUIL ficticio generado al azar con prefijo `99-`, un prefijo que no se asigna a CUIT/CUIL reales. La demo rechaza cualquier CUIL que no tenga ese prefijo, de modo que es imposible ingresar un CUIL real. El ciudadano puede reemplazar el CUIL precargado por uno ficticio que ya haya usado; por ejemplo, para ver el rechazo por cool-down (DP-0002, Decisión 2).
 
-Todas las pantallas de simulación incluyen un banner prominente, inamovible y claramente visible que indica:
+Todas las pantallas de simulación incluyen un banner prominente, inamovible y claramente visible, con un ícono de advertencia seguido de este texto:
 
-> "⚠️ SIMULACIÓN — Esta es una reproducción de la interfaz real con fines demostrativos. No ingresés datos personales reales."
+> "**SIMULACIÓN**: esta es una reproducción de la interfaz real con fines demostrativos. No ingresés datos personales reales."
+
+El ícono es un dibujo propio en SVG, no un emoji, y el texto separa la palabra "SIMULACIÓN" con dos puntos, no con una raya. La herramienta que verifica las pantallas de la demo (DI-0004) no admite que un texto empiece con un emoji ni rayas en los textos de la interfaz, y esas dos reglas no tienen excepciones. Una versión anterior de este documento fijaba el texto con el emoji ⚠️ y una raya, y DP-0003 lo menciona en sus consecuencias.
 
 Una vez que el ciudadano completa el flujo simulado, independientemente del proveedor elegido, la demo considera la verificación exitosa y continúa con la emisión de la identidad anónima.
 

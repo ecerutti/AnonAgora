@@ -1,0 +1,10 @@
+{
+  // El código del navegador se verifica aparte, con los tipos del DOM y sin los de Node.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "types": []
+  },
+  "include": ["."],
+  "exclude": []
+}

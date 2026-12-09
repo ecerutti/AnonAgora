@@ -1,0 +1,210 @@
+// Operaciones sobre propuestas, vínculos y apoyos, con las reglas de la aplicación.
+// Las usa tanto el uso real como el seed (DI-0003, Decisión 3), que solo cambia el reloj.
+import { sql, type Kysely, type Transaction } from 'kysely';
+import type { Reloj } from '../../comun/reloj';
+import { etiquetaDeApoyo, horaDeApoyo } from '../dominio/apoyos';
+import { buscarCausal, tituloDeRetiro } from '../dominio/causales';
+import { esIdentificadorValido } from '../dominio/identificadores';
+import type { LimitesDePropuesta } from '../dominio/parametros';
+import type { TablasAplicacion } from '../esquema';
+
+type Base = Kysely<TablasAplicacion> | Transaction<TablasAplicacion>;
+
+export type MotivoDeRechazo =
+  | 'identificador_invalido'
+  | 'identificador_en_uso'
+  | 'titulo_vacio'
+  | 'titulo_largo'
+  | 'cuerpo_vacio'
+  | 'cuerpo_largo'
+  | 'demasiados_vinculos'
+  | 'vinculo_repetido'
+  | 'vinculo_inexistente'
+  | 'propuesta_inexistente'
+  | 'propuesta_retirada'
+  | 'causal_inexistente'
+  | 'apoyo_repetido';
+
+export class RechazoDePropuesta extends Error {
+  constructor(readonly motivo: MotivoDeRechazo) {
+    super(motivo);
+    this.name = 'RechazoDePropuesta';
+  }
+}
+
+export interface PropuestaNueva {
+  id: string;
+  titulo: string;
+  cuerpo: string;
+  /** Identificadores de las propuestas que vincula. */
+  vinculos: string[];
+}
+
+/**
+ * Publica una propuesta con sus vínculos, fechada en el momento del reloj. Los vínculos solo
+ * pueden apuntar a propuestas que ya existían en ese momento, y quedan fijos (P-0023).
+ * No invoca al revisor de lenguaje ni descuenta cupo: lo hace el flujo de publicación.
+ */
+export async function publicar(
+  base: Kysely<TablasAplicacion>,
+  reloj: Reloj,
+  limites: LimitesDePropuesta,
+  nueva: PropuestaNueva,
+): Promise<void> {
+  const titulo = nueva.titulo.trim();
+  const cuerpo = nueva.cuerpo.trim();
+  if (!esIdentificadorValido(nueva.id)) throw new RechazoDePropuesta('identificador_invalido');
+  if (!titulo) throw new RechazoDePropuesta('titulo_vacio');
+  if ([...titulo].length > limites.titulo) throw new RechazoDePropuesta('titulo_largo');
+  if (!cuerpo) throw new RechazoDePropuesta('cuerpo_vacio');
+  if ([...cuerpo].length > limites.cuerpo) throw new RechazoDePropuesta('cuerpo_largo');
+  if (nueva.vinculos.length > limites.vinculos) throw new RechazoDePropuesta('demasiados_vinculos');
+  if (new Set(nueva.vinculos).size !== nueva.vinculos.length) throw new RechazoDePropuesta('vinculo_repetido');
+
+  const ahora = reloj.ahora();
+  await base.transaction().execute(async (t) => {
+    const existente = await t.selectFrom('propuestas').select('id').where('id', '=', nueva.id).executeTakeFirst();
+    if (existente) throw new RechazoDePropuesta('identificador_en_uso');
+
+    if (nueva.vinculos.length) {
+      const destinos = await t
+        .selectFrom('propuestas')
+        .select('id')
+        .where('id', 'in', nueva.vinculos)
+        .where('fecha_publicacion', '<=', ahora)
+        .execute();
+      if (destinos.length !== nueva.vinculos.length) throw new RechazoDePropuesta('vinculo_inexistente');
+    }
+
+    await t
+      .insertInto('propuestas')
+      .values({ id: nueva.id, titulo, cuerpo, fecha_publicacion: ahora, retirada_por: null })
+      .execute();
+    if (nueva.vinculos.length) {
+      await t
+        .insertInto('vinculos')
+        .values(nueva.vinculos.map((destino) => ({ origen: nueva.id, destino })))
+        .execute();
+    }
+  });
+}
+
+/**
+ * Retiro por causal legal (P-0023, Decisión 7): la propuesta conserva solo su id; título y
+ * cuerpo pasan a ser los textos de la causal, la fecha pasa a ser la del retiro, y se
+ * eliminan sus apoyos y sus vínculos salientes. Los vínculos entrantes se mantienen.
+ */
+export async function retirar(
+  base: Kysely<TablasAplicacion>,
+  reloj: Reloj,
+  id: string,
+  causalId: string,
+): Promise<void> {
+  const causal = buscarCausal(causalId);
+  if (!causal) throw new RechazoDePropuesta('causal_inexistente');
+  const ahora = reloj.ahora();
+  await base.transaction().execute(async (t) => {
+    const propuesta = await t
+      .selectFrom('propuestas')
+      .select(['id', 'retirada_por'])
+      .where('id', '=', id)
+      .forUpdate()
+      .executeTakeFirst();
+    if (!propuesta) throw new RechazoDePropuesta('propuesta_inexistente');
+    if (propuesta.retirada_por) throw new RechazoDePropuesta('propuesta_retirada');
+
+    await t.deleteFrom('apoyos').where('propuesta_id', '=', id).execute();
+    await t.deleteFrom('vinculos').where('origen', '=', id).execute();
+    await t
+      .updateTable('propuestas')
+      .set({ titulo: tituloDeRetiro(causal), cuerpo: causal.largo, fecha_publicacion: ahora, retirada_por: causal.id })
+      .where('id', '=', id)
+      .execute();
+  });
+}
+
+/**
+ * Registra un apoyo (P-0029): la etiqueta se calcula con la clave de apoyos y la hora es la
+ * del reloj truncada a la hora. Una propuesta retirada no admite apoyos. Corre dentro de una
+ * transacción: el bloqueo compartido de la propuesta hace esperar al apoyo si un retiro está
+ * en curso, y lo rechaza después.
+ */
+export async function apoyar(
+  t: Transaction<TablasAplicacion>,
+  reloj: Reloj,
+  claveDeApoyos: Buffer,
+  propuestaId: string,
+): Promise<void> {
+  const base = t;
+  const propuesta = await base
+    .selectFrom('propuestas')
+    .select('retirada_por')
+    .where('id', '=', propuestaId)
+    .forShare()
+    .executeTakeFirst();
+  if (!propuesta) throw new RechazoDePropuesta('propuesta_inexistente');
+  if (propuesta.retirada_por) throw new RechazoDePropuesta('propuesta_retirada');
+  const resultado = await base
+    .insertInto('apoyos')
+    .values({
+      etiqueta: etiquetaDeApoyo(claveDeApoyos, propuestaId),
+      propuesta_id: propuestaId,
+      hora: horaDeApoyo(reloj.ahora()),
+    })
+    .onConflict((oc) => oc.column('etiqueta').doNothing())
+    .executeTakeFirst();
+  if (resultado.numInsertedOrUpdatedRows === 0n) throw new RechazoDePropuesta('apoyo_repetido');
+}
+
+export async function cantidadDePropuestas(base: Base): Promise<number> {
+  const { cantidad } = await base
+    .selectFrom('propuestas')
+    .select((eb) => eb.fn.countAll<number>().as('cantidad'))
+    .executeTakeFirstOrThrow();
+  return cantidad;
+}
+
+export interface FilaDelListado {
+  id: string;
+  titulo: string;
+  fecha_publicacion: Date;
+  retirada_por: string | null;
+  apoyos: number;
+  apoyos_en_ventana: number;
+}
+
+/** Todas las propuestas con sus conteos: el ranking necesita el conjunto completo. */
+export async function propuestasConConteos(base: Base, inicioDeVentana: Date): Promise<FilaDelListado[]> {
+  return base
+    .selectFrom('propuestas as p')
+    .leftJoin('apoyos as a', 'a.propuesta_id', 'p.id')
+    .select([
+      'p.id',
+      'p.titulo',
+      'p.fecha_publicacion',
+      'p.retirada_por',
+      sql<number>`count(a.etiqueta)`.as('apoyos'),
+      sql<number>`count(a.etiqueta) filter (where a.hora >= ${inicioDeVentana})`.as('apoyos_en_ventana'),
+    ])
+    .groupBy('p.id')
+    .execute();
+}
+
+/** Cuerpo de una propuesta, o undefined si no existe. */
+export async function cuerpoDePropuesta(base: Base, id: string): Promise<string | undefined> {
+  const fila = await base.selectFrom('propuestas').select('cuerpo').where('id', '=', id).executeTakeFirst();
+  return fila?.cuerpo;
+}
+
+/** Vínculos de una propuesta: las que menciona (salientes) y las que la mencionan (entrantes). */
+export async function vinculosDePropuesta(base: Base, id: string): Promise<{ menciona: string[]; laMencionan: string[] }> {
+  const filas = await base
+    .selectFrom('vinculos')
+    .select(['origen', 'destino'])
+    .where((eb) => eb.or([eb('origen', '=', id), eb('destino', '=', id)]))
+    .execute();
+  return {
+    menciona: filas.filter((f) => f.origen === id).map((f) => f.destino),
+    laMencionan: filas.filter((f) => f.destino === id).map((f) => f.origen),
+  };
+}

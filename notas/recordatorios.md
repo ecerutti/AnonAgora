@@ -13,6 +13,8 @@ Sin recordatorios pendientes en esta sección.
 
 ## En cualquier momento del proyecto
 
+- **Metadatos de los archivos de log.** Los logs de cada servicio son archivos diarios (DI-0002, P-0020). La fecha de modificación del archivo y el orden de sus líneas revelan cuándo ocurrió cada evento con más precisión que la granularidad que fija P-0020 para su campo de fecha. Conviene evaluarlo en una sesión de modelo de amenazas, junto con el criterio de P-0031 sobre el orden de inserción.
+
 - **Formalizar en ADR la decisión de plataforma H-1 tomada en el inventario de flujos.** H-1 (visitantes sin sesión en solo lectura) es una decisión de plataforma con alternativas reales, registrada por ahora solo en `notas/inventario_de_flujos_ui_ux.md`.
 
 - **Revisar documentos en gestación en `notas/`.** Los documentos de gestación deben revisarse periódicamente para evaluar si ya están maduros para migrar a su lugar definitivo en `design/`, `design/adr/`, `docs/` o `implementation/`. Ver `notas/README.md` y `estado_del_trabajo.md` para la lista actual.

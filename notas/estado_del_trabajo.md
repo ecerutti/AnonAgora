@@ -6,7 +6,20 @@ Se mantiene con apoyo de los agentes pero la autoría final es del humano.
 
 ## Etapa actual
 
-Diseño específico de la demo. Las decisiones de diseño de plataforma y las específicas de la demo están cerradas. Lo que queda antes de empezar a desarrollar son los pendientes de `notas/recordatorios.md`, sección "Antes de iniciar el desarrollo de la demo".
+Desarrollo de la demo. Las decisiones de diseño de plataforma y las específicas de la demo están cerradas. El código vive en `demo/src/` (ver `demo/src/README.md`).
+
+**Construido:** los dos servicios (emisor y aplicación destino) con su build, la imagen y el Compose; la base con un esquema por servicio y migraciones; el registro de eventos de P-0020 con purga propia; el layout común con la barra superior, los tres avisos y las fuentes alojadas en el servidor; la carga de los datos iniciales de DI-0003 al arrancar; el listado de propuestas (F-AP-04, sin búsqueda ni filtros) con seis órdenes en pares; el detalle de cada propuesta (F-AP-06) en modo visitante; y los términos y condiciones como página de consulta. Las pantallas están verificadas con hallmark.
+
+**Próximo:** el registro y el ingreso (F-CI-01, F-AP-01, F-AP-02 y F-AP-03). Mientras no existan, "Ingresar" y "Registrarme" no llevan a ninguna pantalla.
+
+**Pendientes del desarrollo, sin decisión tomada:**
+
+- Cómo accede el ciudadano al emisor en el despliegue (dominio propio o ruta; DI-0002 lo deja abierto). Define el valor de `URL_PUBLICA_EMISOR`.
+- Si la demo se publica antes de que exista el registro.
+- La fecha de vigencia de los T&C (`aplicacion/textos_del_despliegue.ts`) es provisoria: debe ser la de la primera publicación.
+- Los cuerpos de las propuestas iniciales (`aplicacion/semilla/textos.ts`) esperan revisión del responsable y una pasada única por el revisor de lenguaje.
+- La sección 3 de los T&C dice "Tu pseudónimo y tu frase secreta son tu credencial", contra la regla del glosario para los textos que ve el ciudadano.
+- Usuarios de base restringidos por esquema (DI-0002, "si el entorno lo permite"): falta verificar qué admite el entorno.
 
 ## Decisiones de diseño pendientes
 
@@ -29,6 +42,8 @@ Los recordatorios accionables viven en `notas/recordatorios.md`.
 - `notas/propuesta_guia_de_instalacion.md` — borrador preliminar con ideas sobre qué debería contener una futura guía de instalación y operación para administradores.
 
 ## Últimas decisiones cerradas
+
+- **Base del desarrollo de la demo (`demo/src/`).** Primera etapa del código, probada de punta a punta en un entorno local antes de publicarla. Decisiones de UX tomadas en el camino: el listado se reordena al elegir un criterio, sin botón (el botón queda solo como respaldo sin JavaScript), y ofrece cada orden con su inverso (mayor y menor relevancia, más y menos apoyos, más recientes y más antiguas); los cuerpos se renderizan con `markdown-it`, sin HTML, imágenes ni enlaces activos (P-0018). El banner de simulación cambia el emoji ⚠️ por un ícono SVG y la raya por dos puntos, porque hallmark no admite excepciones a esas reglas; se actualizaron `simulacion_autenticar.md` y la guía visual, y DP-0003 queda como está. Las rutas "Ingresar" y "Registrarme" esperan el registro.
 
 - **DP-0003 — Dirección visual de la demo**, **DI-0004 — Herramienta de diseño y recursos visuales de la demo** y **`demo/design/guia_visual.md`**. Se compararon maquetas estáticas del listado y del detalle en cinco rondas: tres direcciones iniciales (utilitario cívico, editorial, paneles), tres temas del catálogo de hallmark, tres profundidades de rediseño de la maqueta de paneles y cuatro colores de acento. Decisiones: (1) herramienta de paneles recompuesta, con la búsqueda como barra sobre la tabla y el detalle en dos columnas con una ficha de datos y acciones al costado, acento azul tinta y Atkinson Hyperlegible Next y Mono; (2) emisor y aplicación con la misma base y cabecera y acento propios (grafito para el emisor); (3) título visible "Participación ciudadana con identidad anónima", sin el nombre provisorio; (4) señales del ranking como íconos propios con color, siempre con su texto. DI-0004 adopta hallmark para diseñar y verificar (descartado taste-skill, orientado a marketing) y aloja fuentes e íconos en el servidor; un CDN queda admitido para recursos no sensibles en otros despliegues, con `no-referrer` y SRI. Se actualizó `AGENTS.md`: la demo no muestra el nombre provisorio en sus pantallas.
 

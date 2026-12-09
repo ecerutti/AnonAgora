@@ -4,7 +4,7 @@ Este mapa permite que una conversación nueva cargue solo lo que su tarea necesi
 
 ## El proyecto en pocas líneas
 
-El sistema se compone de una **capa de identidad anónima verificada** reutilizable y una **aplicación destino** construida sobre ella, una por despliegue (P-0021). La primera aplicación diseñada es una **plataforma de participación ciudadana**: un termómetro social no vinculante donde ciudadanos reales proponen y apoyan ideas sin exponer su identidad. La capa verifica que cada participante es una persona real (AUTENTICAR, solo ARCA/ANSES) y emite una identidad anónima persistente; la separación entre identidad real y actividad es criptográficamente forzada (`anon_seed` solo en el emisor, `anon_id` solo en la aplicación, nonce descartado, prueba ZK de legitimidad). No hay código todavía: el repositorio es documental. Las decisiones de diseño de plataforma están **cerradas** (P-0001 a P-0031); la etapa actual es el diseño específico de la demo.
+El sistema se compone de una **capa de identidad anónima verificada** reutilizable y una **aplicación destino** construida sobre ella, una por despliegue (P-0021). La primera aplicación diseñada es una **plataforma de participación ciudadana**: un termómetro social no vinculante donde ciudadanos reales proponen y apoyan ideas sin exponer su identidad. La capa verifica que cada participante es una persona real (AUTENTICAR, solo ARCA/ANSES) y emite una identidad anónima persistente; la separación entre identidad real y actividad es criptográficamente forzada (`anon_seed` solo en el emisor, `anon_id` solo en la aplicación, nonce descartado, prueba ZK de legitimidad). El repositorio es principalmente documental; el código de la demo vive en `demo/src/`. Las decisiones de diseño de plataforma están **cerradas** (P-0001 a P-0031); la etapa actual es el desarrollo de la demo.
 
 ## Ruteo por tipo de tarea
 
@@ -12,6 +12,7 @@ El sistema se compone de una **capa de identidad anónima verificada** reutiliza
 |---|---|---|
 | Cualquier modificación del repo | `AGENTS.md` + `notas/estado_del_trabajo.md` | — |
 | Diseño/desarrollo de la **demo** (etapa actual) | `notas/estado_del_trabajo.md`, `notas/recordatorios.md`, `demo/README.md`, DP-0001, DP-0002 | `contexto/sintesis_del_proyecto.md`, `demo/design/capa_de_identidad/simulacion_autenticar.md`, `demo/design/guia_visual.md` (interfaz), notas sueltas en `demo/` |
+| **Código de la demo** (`demo/src/`) | `demo/src/README.md` (estructura, comandos, variables) + DI-0001, DI-0002 + el flujo a construir en `notas/inventario_de_flujos_ui_ux.md` | `demo/design/guia_visual.md` y `demo/design/maqueta/` (pantallas), DI-0003 (datos iniciales), DI-0004 (verificación con hallmark) |
 | Crear o modificar un **ADR** | `design/adr/README.md` (convención y criterios) + índice de ADRs de abajo → abrir solo los ADRs relacionados | `design/glosario.md` |
 | **Capa de identidad** / criptografía / AUTENTICAR | Síntesis §3 → P-0013, P-0014, P-0015, P-0025, P-0026, P-0031 + `design/capa_de_identidad/README.md` (contrato) | `identity_model.md`, `docs/autenticar.md` (referencia OIDC completa), `docs/zk_jwt_investigacion.md` (solo para ZK profundo) |
 | **Plataforma participativa** (reglas funcionales) | Síntesis §4 → los ADRs del tema según índice de abajo | `vinculacion_de_propuestas.md`, `docs/propuesta/02` |
@@ -114,14 +115,15 @@ Estados: todos **Activos** salvo donde se indica. La carpeta indica el ámbito; 
 - `demo/README.md` — regla de herencia: la demo hereda todo el diseño general; solo registra sus simplificaciones.
 - `demo/design/guia_visual.md` — guía visual de la demo (DP-0003, DI-0004): tokens de color y tipografía, estructura de pantalla, los tres avisos obligatorios, componentes (ranking, señales, ficha, diálogo de confirmación), estados, celular, accesibilidad y verificación con hallmark.
 - `demo/design/maqueta/` — maqueta estática de referencia (listado y detalle) de la dirección visual, con CSS y fuentes; prevalece la guía visual.
-- `demo/design/capa_de_identidad/simulacion_autenticar.md` — pantallas simuladas de ANSES/ARCA con banner de simulación obligatorio; sin campo de clave, solo CUIL ficticio `99-`.
+- `demo/design/capa_de_identidad/simulacion_autenticar.md` — pantallas simuladas de ANSES/ARCA con banner de simulación obligatorio (ícono SVG y texto fijo); sin campo de clave, solo CUIL ficticio `99-`.
 - `demo/design/aplicaciones/participacion_ciudadana/i18n_y_a11y.md` — demo monolingüe es-AR, accesibilidad WCAG nivel A.
 - `demo/design/aplicaciones/participacion_ciudadana/textos_de_la_demo.md` — valores de los parámetros de los textos en la demo, recuadro "esto es un ejemplo" en los T&C, sección "Sobre esta demostración" y aviso global de contenido ficticio (DI-0003).
 - `demo/design/aplicaciones/participacion_ciudadana/telemetria.md` — la demo no tiene analytics ni telemetría.
 - `demo/implementation/aplicaciones/participacion_ciudadana/identificador_propuestas.md` — IDs de propuesta: Crockford Base32, 4 caracteres, prefijo `#` (ej. `#8KF2`).
 - `demo/implementation/aplicaciones/participacion_ciudadana/datos_iniciales.md` — composición del seed (DI-0003): 40 propuestas con edad, apoyos, vínculos y señales esperadas, tombstone, cobertura de filtros y reserva para oleadas.
+- `demo/src/` — código de la demo: emisor y aplicación destino en TypeScript, con su build, imagen y Compose; `demo/src/README.md` resume estructura, comandos y variables de entorno.
 - `implementation/` — vacía de contenido por ahora (solo READMEs de estructura; ADRs futuros `I-XXXX`).
 
 ## Mantenimiento de este mapa
 
-Ver reglas completas en `contexto/README.md`. En corto: cada ADR nuevo o supersedido actualiza su línea acá; cada documento agregado/movido actualiza el índice; la tabla de ruteo se ajusta cuando aparece un tipo de tarea nuevo (p. ej., cuando exista código de la demo).
+Ver reglas completas en `contexto/README.md`. En corto: cada ADR nuevo o supersedido actualiza su línea acá; cada documento agregado/movido actualiza el índice; la tabla de ruteo se ajusta cuando aparece un tipo de tarea nuevo.

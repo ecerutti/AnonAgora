@@ -1,0 +1,11 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: full
+ * paper: oklch(95.4% 0.005 262) · accent: oklch(33% 0.035 250) (grafito, acento propio del emisor, DP-0003 Decisión 2) · display: Atkinson Hyperlegible Next · body: Atkinson Hyperlegible Next
+ * nav: top bar with the site name only, the registration is linear · signature: the graphite square beside the site name · states: full, empty and error
+ * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
+/* El emisor usa la base común con su propio acento: grafito en lugar del azul tinta. */
+:root {
+  --color-accent: oklch(33% 0.035 250);
+  --color-accent-deep: oklch(22% 0.02 250);
+  --color-accent-soft: oklch(92.5% 0.014 250);
+  --color-accent-edge: oklch(80% 0.02 250);
+}

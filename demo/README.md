@@ -12,6 +12,6 @@ Cuando un documento de la demo no contradice una decisión del sistema general, 
 
 - `demo/design/` — diseño específico de la demo. Replica la estructura interna de `design/` raíz: ADRs transversales (`demo/design/adr/`), capa de identidad (`demo/design/capa_de_identidad/`) y aplicaciones destino (`demo/design/aplicaciones/<nombre>/`). Prefijo de ADRs: `DP-XXXX`.
 - `demo/implementation/` — implementación específica de la demo. Replica la estructura interna de `implementation/` raíz. Prefijo de ADRs: `DI-XXXX`.
-- Código fuente de la demo (cuando exista): vivirá en una subcarpeta dedicada de esta misma raíz.
+- `demo/src/` — código fuente de la demo: el emisor y la aplicación destino (ver `demo/src/README.md`).
 
 La convención general de ADRs del proyecto vive en `design/adr/README.md`.

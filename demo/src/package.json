@@ -1,0 +1,33 @@
+{
+  "name": "demo-participacion-ciudadana",
+  "private": true,
+  "description": "Demo: emisor de identidades anónimas y aplicación de participación ciudadana",
+  "license": "SEE LICENSE IN ../../LICENSE",
+  "type": "module",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "tipos": "tsc --noEmit && tsc --noEmit -p aplicacion/cliente",
+    "test": "vitest run",
+    "emisor": "node dist/emisor.js",
+    "aplicacion": "node dist/aplicacion.js",
+    "sembrar": "node dist/sembrar.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^5.0.0",
+    "kysely": "^0.29.9",
+    "markdown-it": "^14.3.3",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

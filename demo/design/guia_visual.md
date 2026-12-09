@@ -113,7 +113,7 @@ Los tres son franjas de ancho completo, fijas en la parte superior y sin botón 
 | Aviso | Fondo | Texto | Contenido |
 |---|---|---|---|
 | Modo debug (H-3) | `--color-debug` (rojo oscuro) | `--color-on-dark` | "**Modo debug activo**: el sistema está registrando información adicional de diagnóstico. Antes de cada acción te vamos a pedir confirmación." "Modo debug activo" va en una etiqueta invertida (fondo claro, texto rojo). |
-| Simulación de AUTENTICAR | `--color-simulacion` (ámbar) | `--color-ink` | El texto fijo de `simulacion_autenticar.md`, tal cual, incluido el emoji. |
+| Simulación de AUTENTICAR | `--color-simulacion` (ámbar) | `--color-ink` | El texto fijo de `simulacion_autenticar.md`, tal cual, precedido por el ícono de advertencia: un SVG decorativo (`aria-hidden`) en `--color-ink`. |
 | Contenido ficticio (DI-0003) | `--color-ink` (casi negro) | `--color-on-dark-2` | "**Demostración**: las propuestas iniciales y su actividad son ficticias." y un enlace "Sobre esta demostración". |
 
 El texto de los avisos va en `--text-sm`. Los enlaces dentro de las franjas oscuras usan `--color-on-dark`, y el foco sobre ellas usa `--color-focus-on-dark`.
@@ -258,7 +258,7 @@ con 0 fallas. Las excepciones vigentes, con su motivo en la marca, son:
 - **23:** la barra de relevancia ocupa menos del 1% de la pantalla.
 - **Falso positivo de formularios** descrito en DI-0004.
 
-El banner de simulación contiene un emoji por texto fijo (DP-0003, Consecuencias); en esas pantallas se registra como excepción a la regla 30a.
+El banner de simulación no tiene excepciones: usa un ícono SVG en lugar del emoji y dos puntos en lugar de la raya, porque hallmark no admite excepciones a las reglas 30a (texto que empieza con un emoji) y 19 (rayas en el texto).
 
 ## Referencias
 
