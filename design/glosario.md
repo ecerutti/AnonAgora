@@ -206,23 +206,47 @@ _Referencia: P-0013, P-0004, `design/capa_de_identidad/identity_model.md`._
 
 **clave de apoyos**
 
-Clave propia de cada ciudadano con la que se calculan sus etiquetas de apoyo. Se deriva de la frase secreta durante la verificación del login, vive solo en la sesión y nunca se almacena. Sin ella no es posible saber qué propuestas apoya una identidad anónima.
+Clave propia de cada ciudadano con la que se calculan sus etiquetas de apoyo. Se deriva de la clave del ciudadano (ver entrada) al verificar el login, vive solo en la sesión y nunca se almacena. Sin ella no es posible saber qué propuestas apoya una identidad anónima.
 
-_Referencia: P-0029 (Decisiones 1 y 2)._
+_Referencia: P-0029 (Decisión 1), P-0030 (Decisión 2)._
+
+**clave de cupo**
+
+Clave propia de cada ciudadano con la que se calculan sus etiquetas de cupo. Se deriva de la clave del ciudadano (ver entrada) al verificar el login, vive solo en la sesión y nunca se almacena.
+
+_Referencia: P-0030 (Decisiones 1 y 2)._
+
+**clave de envoltura**
+
+Clave derivada de la frase secreta durante la verificación del login, con la que se cifra y descifra la clave del ciudadano. Vive solo en la sesión y nunca se almacena. Cambia cuando un registro se re-hashea.
+
+_Referencia: P-0030 (Decisión 2)._
+
+**clave del ciudadano**
+
+Clave aleatoria generada en el registro de cada ciudadano, de la que se derivan la clave de apoyos y la clave de cupo. En la base se guarda únicamente cifrada con la clave de envoltura (la **clave envuelta**), de modo que solo puede obtenerse con la frase secreta del ciudadano y durante su sesión. No cambia durante la vida de la identidad: el re-hasheo solo vuelve a cifrarla, por lo que las etiquetas de apoyo y de cupo son estables.
+
+_Referencia: P-0030 (Decisión 2)._
 
 **cupo anual**
 
 Límite anual de propuestas publicables por ciudadano en la aplicación destino. Configurable por el operador; el valor por defecto es 2. El valor 0 indica que no existe límite. Las propuestas derivadas consumen cupo en las mismas condiciones que las propuestas originales.
 
-El conteo usa año móvil (ver entrada).
+El conteo usa año móvil (ver entrada). El consumo del cupo se registra desvinculado de la identidad anónima, mediante etiquetas de cupo (ver entrada).
 
-_Referencia: P-0017._
+_Referencia: P-0017, P-0030 (Decisión 1)._
 
 **etiqueta de apoyo**
 
 Valor que identifica un apoyo en la base en lugar del `anon_id`: un HMAC de la propuesta calculado con la clave de apoyos del ciudadano. Es única por ciudadano y propuesta, lo que impide apoyar dos veces. Sin la clave de apoyos, las etiquetas no pueden vincularse con ninguna identidad ni entre sí.
 
 _Referencia: P-0029 (Decisión 1)._
+
+**etiqueta de cupo**
+
+Valor que registra el consumo de un lugar del cupo anual en lugar del `anon_id`: un HMAC del día de la publicación y de su posición entre las publicaciones del ciudadano en ese día, calculado con su clave de cupo. No depende de la propuesta publicada, de modo que no permite saber qué propuesta escribió un ciudadano, ni siquiera con su frase secreta. Las etiquetas de más de 365 días se eliminan.
+
+_Referencia: P-0030 (Decisión 1)._
 
 **login**
 
@@ -248,7 +272,7 @@ _Referencia: `docs/propuesta/03_Cómo_se_usaría.md`._
 
 Texto estructurado en formato Markdown que un ciudadano publica en la aplicación destino para exponer una idea. Es inmutable tras su publicación: el contenido no puede modificarse. La propuesta no almacena ninguna referencia a su autor en el modelo de datos. Puede declarar vínculos a otras propuestas al momento de publicarse.
 
-_Referencia: P-0018, P-0023 (Decisión 2)._
+_Referencia: P-0018, P-0023 (Decisión 2), P-0030 (Decisión 1)._
 
 **propuesta derivada**
 

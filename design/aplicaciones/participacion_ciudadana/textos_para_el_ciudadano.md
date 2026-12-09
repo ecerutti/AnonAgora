@@ -176,9 +176,10 @@ El retiro lo ejecuta quien administra la plataforma ante una orden judicial, o p
 **En la plataforma** se guarda:
 
 - tu identidad anónima y un valor derivado de tu frase secreta que permite verificarla, pero no la frase;
+- una clave generada al azar y cifrada con tu frase secreta, que la plataforma solo puede usar mientras tenés la sesión abierta, para reconocer tus apoyos y tu límite de propuestas;
 - el día en que te registraste, si completaste el tutorial y qué versión de estos términos aceptaste;
 - tus propuestas, **sin indicar quién las escribió**;
-- para controlar el límite de propuestas, el día en que publicaste cada una, sin indicar cuál publicaste;
+- para controlar el límite de propuestas, el día de cada publicación del último año, **sin tu identidad** y sin indicar cuál publicaste;
 - tus apoyos, **sin tu identidad**;
 - registros técnicos de funcionamiento, sin tu dirección IP ni tu identidad anónima, que se borran a los {retencion_logs}.
 
@@ -256,5 +257,6 @@ P-0023 define dos causales por defecto. El título del aviso que reemplaza a la 
 - P-0027 — Actividad y expiración de la sesión
 - P-0028 — Visibilidad del pseudónimo durante la sesión
 - P-0029 — Registro de apoyos desvinculado de la identidad y señales temporales del ranking
+- P-0030 — Registro del cupo desvinculado de la identidad y clave del ciudadano envuelta
 - `design/aplicaciones/participacion_ciudadana/vinculacion_de_propuestas.md` — Vinculación entre propuestas
 - `notas/inventario_de_flujos_ui_ux.md` — F-AP-01 (onboarding) y H-2

@@ -1,6 +1,6 @@
 # P-0017 — Límite anual de propuestas por ciudadano
 
-**Estado:** Activo
+**Estado:** Parcialmente supersedido por P-0030
 
 ## Contexto
 

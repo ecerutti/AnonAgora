@@ -1,6 +1,6 @@
 # P-0029 — Registro de apoyos desvinculado de la identidad y señales temporales del ranking
 
-**Estado:** Activo
+**Estado:** Parcialmente supersedido por P-0030
 
 ## Contexto
 
