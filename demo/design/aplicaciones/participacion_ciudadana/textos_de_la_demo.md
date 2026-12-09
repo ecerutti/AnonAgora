@@ -55,7 +55,7 @@ DI-0003 (Decisión 4) exige un aviso permanente en todas las pantallas de la apl
 
 > Demostración: las propuestas iniciales y su actividad son ficticias.
 
-La ubicación y la forma visual del aviso se definen en la guía visual de la demo.
+La ubicación y la forma visual del aviso se definen en la guía visual de la demo (`demo/design/guia_visual.md`).
 
 El aviso es distinto del banner de simulación de AUTENTICAR (`demo/design/capa_de_identidad/simulacion_autenticar.md`), que aparece solo en las pantallas de verificación simuladas.
 

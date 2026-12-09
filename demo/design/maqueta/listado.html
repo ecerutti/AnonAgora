@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuestas | Participación ciudadana con identidad anónima (demostración)</title>
+<meta name="description" content="Propuestas ciudadanas no vinculantes, publicadas sin autor y apoyadas con una identidad anónima verificada.">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <symbol id="i-tend" viewBox="0 0 24 24"><g transform="translate(0 2)"><path d="M12 0.8C13.2 4 17.6 7 17.6 13a5.6 5.6 0 0 1-11.2 0c0-3 1.5-5 2.8-6.2 0 1.8.7 3 1.9 3.4C10.5 6.8 11 3.4 12 0.8z" fill="currentColor"/><path d="M12 11.2c1.3 1.3 2.4 2.6 2.4 4.4a2.4 2.4 0 0 1-4.8 0c0-1.6 1.1-3.1 2.4-4.4z" style="fill: var(--ico-luz)"/></g></symbol>
+  <symbol id="i-emer" viewBox="0 0 24 24"><path d="M12 21.5V11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 13.2C12 8.9 9.1 6.4 4.2 6.4c0 4.5 3 6.8 7.8 6.8z" style="fill: var(--ico-luz)"/><path d="M12 11.4C12 7 14.7 3.6 19.8 3.6c0 4.9-3 7.8-7.8 7.8z" fill="currentColor"/></symbol>
+</svg>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="avisos">
+  <div class="b-ficticio">
+    <p><strong>Demostración</strong>: las propuestas iniciales y su actividad son ficticias. <a href="#">Sobre esta demostración</a></p>
+  </div>
+</div>
+<header class="cab">
+  <div class="cab-in">
+    <a class="marca" href="listado.html"><span class="marca-nombre">Participación ciudadana</span> <span class="marca-desc">con identidad anónima</span></a>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="listado.html" aria-current="page">Propuestas</a></li>
+        <li><a href="#">Nueva propuesta</a></li>
+        <li><a href="#">Mi identidad</a></li>
+        <li><form action="salir" method="post"><button type="button" class="enlace">Salir</button></form></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="contenido" class="principal listado">
+  <div class="flash" role="status">
+    <p>Ingresaste como <strong>Lobo Azul 714</strong>. Este mensaje no vuelve a aparecer: si necesitás ver tu identidad anónima, está en <a href="#">Mi identidad</a>.</p>
+  </div>
+
+  <div class="encabezado-pagina">
+    <h1>Propuestas</h1>
+    <p class="bajada">Ordenadas por relevancia: lo que está generando interés ahora.</p>
+    <a class="boton boton-primario" href="#">Crear una propuesta</a>
+  </div>
+
+  <div class="disposicion">
+    <search class="busqueda" aria-labelledby="t-buscar">
+      <h2 id="t-buscar" class="visually-hidden">Buscar y filtrar</h2>
+      <form action="#">
+        <label for="q">Buscar en títulos y textos</label>
+        <div class="fila-busqueda">
+          <input id="q" name="q" type="search" autocomplete="off" placeholder="Por ejemplo: jubilación">
+          <button class="boton" type="submit">Buscar</button>
+        </div>
+        <details class="filtros">
+          <summary>Filtros</summary>
+          <div class="filtros-cuerpo">
+          <fieldset>
+            <legend>Señales</legend>
+            <label><input type="checkbox" name="tendencia"> <svg class="ico ico-tend" aria-hidden="true" focusable="false"><use href="#i-tend"/></svg> Tendencia</label>
+            <label><input type="checkbox" name="emergente"> <svg class="ico ico-emer" aria-hidden="true" focusable="false"><use href="#i-emer"/></svg> Emergente</label>
+          </fieldset>
+          <fieldset>
+            <legend>Mis apoyos</legend>
+            <label><input type="radio" name="mis" value="todas" checked> Todas</label>
+            <label><input type="radio" name="mis" value="si"> Apoyadas por mí</label>
+            <label><input type="radio" name="mis" value="no"> No apoyadas por mí</label>
+          </fieldset>
+          <fieldset>
+            <legend>Apoyos</legend>
+            <div class="rango"><label>Desde <input type="number" name="apoyos_desde" min="0" inputmode="numeric"></label><label>Hasta <input type="number" name="apoyos_hasta" min="0" inputmode="numeric"></label></div>
+          </fieldset>
+          <fieldset>
+            <legend>Fecha de publicación</legend>
+            <div class="rango"><label>Desde <input type="date" name="fecha_desde"></label><label>Hasta <input type="date" name="fecha_hasta"></label></div>
+          </fieldset>
+          <fieldset>
+            <legend>Vínculos</legend>
+            <label>Menciona a la propuesta <input type="text" name="menciona" placeholder="#8KF2" size="6" autocomplete="off"></label>
+            <label>Cantidad mínima de vínculos <input type="number" name="vinculos_min" min="0" max="10" inputmode="numeric"></label>
+          </fieldset>
+          <button class="boton" type="submit">Aplicar filtros</button>
+          </div>
+        </details>
+      </form>
+    </search>
+
+    <section class="resultados" aria-labelledby="t-res">
+      <div class="barra-resultados">
+        <h2 id="t-res">40 propuestas</h2>
+        <form action="#" class="orden">
+          <label for="orden">Ordenar por</label>
+          <select id="orden" name="orden"><option>Relevancia</option><option>Más apoyos</option><option>Más recientes</option><option>Más antiguas</option></select>
+        </form>
+      </div>
+      <table class="ranking">
+        <caption class="visually-hidden">Propuestas ordenadas por relevancia</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="c-rel">Relevancia <button class="info" type="button" popovertarget="tip-rel" aria-label="Qué es la relevancia">?</button></th>
+            <th scope="col" class="c-tit">Propuesta</th>
+            <th scope="col" class="c-apo">Apoyos</th>
+            <th scope="col" class="c-sen">Señales <button class="info" type="button" popovertarget="tip-sen" aria-label="Qué significan las señales">?</button></th>
+          </tr>
+        </thead>
+        <tbody>
+        <tr>
+          <td class="c-rel"><span class="rel-num">100</span><span class="rel-barra" style="--v:100" aria-hidden="true"></span></td>
+          <th scope="row" class="c-tit"><a href="detalle.html"><span class="pid">#7QX4</span> <span class="tit">Paradas a pedido en colectivos nocturnos</span></a></th>
+          <td class="c-apo"><span class="apo-num">70</span><span class="apo-lbl"> apoyos</span></td>
+          <td class="c-sen"><span class="senal senal-t"><svg class="ico ico-tend" aria-hidden="true" focusable="false"><use href="#i-tend"/></svg>Tendencia</span><span class="senal senal-e"><svg class="ico ico-emer" aria-hidden="true" focusable="false"><use href="#i-emer"/></svg>Emergente</span></td>
+        </tr>
+        <tr>
+          <td class="c-rel"><span class="rel-num">52</span><span class="rel-barra" style="--v:52" aria-hidden="true"></span></td>
+          <th scope="row" class="c-tit"><a href="detalle.html"><span class="pid">#K2M9</span> <span class="tit">Composteras domiciliarias gratuitas y retiro de residuos orgánicos</span></a></th>
+          <td class="c-apo"><span class="apo-num">32</span><span class="apo-lbl"> apoyos</span></td>
+          <td class="c-sen"><span class="senal senal-t"><svg class="ico ico-tend" aria-hidden="true" focusable="false"><use href="#i-tend"/></svg>Tendencia</span><span class="senal senal-e"><svg class="ico ico-emer" aria-hidden="true" focusable="false"><use href="#i-emer"/></svg>Emergente</span></td>
+        </tr>
+        <tr>
+          <td class="c-rel"><span class="rel-num">40</span><span class="rel-barra" style="--v:40" aria-hidden="true"></span></td>
+          <th scope="row" class="c-tit"><a href="detalle.html"><span class="pid">#B8RW</span> <span class="tit">Tarifa social de servicios para clubes de barrio</span></a></th>
+          <td class="c-apo"><span class="apo-num">42</span><span class="apo-lbl"> apoyos</span></td>
+          <td class="c-sen"><span class="senal senal-t"><svg class="ico ico-tend" aria-hidden="true" focusable="false"><use href="#i-tend"/></svg>Tendencia</span><span class="senal senal-e"><svg class="ico ico-emer" aria-hidden="true" focusable="false"><use href="#i-emer"/></svg>Emergente</span></td>
+        </tr>
+        <tr>
+          <td class="c-rel"><span class="rel-num">9</span><span class="rel-barra" style="--v:9" aria-hidden="true"></span></td>
+          <th scope="row" class="c-tit"><a href="detalle.html"><span class="pid">#H4TN</span> <span class="tit">Consulta unificada de jubilaciones y pensiones en un solo sitio</span></a></th>
+          <td class="c-apo"><span class="apo-num">8</span><span class="apo-lbl"> apoyos</span></td>
+          <td class="c-sen"><span class="senal senal-e"><svg class="ico ico-emer" aria-hidden="true" focusable="false"><use href="#i-emer"/></svg>Emergente</span></td>
+        </tr>
+        <tr>
+          <td class="c-rel"><span class="rel-num">7</span><span class="rel-barra" style="--v:7" aria-hidden="true"></span></td>
+          <th scope="row" class="c-tit"><a href="detalle.html"><span class="pid">#Z3PD</span> <span class="tit">Boleto educativo para posgrado y formación docente</span></a></th>
+          <td class="c-apo"><span class="apo-num">12</span><span class="apo-lbl"> apoyos</span></td>
+          <td class="c-sen"><span class="senal senal-e"><svg class="ico ico-emer" aria-hidden="true" focusable="false"><use href="#i-emer"/></svg>Emergente</span></td>
+        </tr>
+        <tr>
+          <td class="c-rel"><span class="rel-num">4</span><span class="rel-barra" style="--v:4" aria-hidden="true"></span></td>
+          <th scope="row" class="c-tit"><a href="detalle.html"><span class="pid">#9VCE</span> <span class="tit">Turnos en centros de salud por teléfono y en línea, sin filas de madrugada</span></a></th>
+          <td class="c-apo"><span class="apo-num">260</span><span class="apo-lbl"> apoyos</span></td>
+          <td class="c-sen"><span class="senal senal-t"><svg class="ico ico-tend" aria-hidden="true" focusable="false"><use href="#i-tend"/></svg>Tendencia</span></td>
+        </tr>
+        <tr>
+          <td class="c-rel"><span class="rel-num">3</span><span class="rel-barra" style="--v:3" aria-hidden="true"></span></td>
+          <th scope="row" class="c-tit"><a href="detalle.html"><span class="pid">#N6FA</span> <span class="tit">Precio por unidad de medida visible en todas las góndolas</span></a></th>
+          <td class="c-apo"><span class="apo-num">220</span><span class="apo-lbl"> apoyos</span></td>
+          <td class="c-sen"><span class="senal senal-t"><svg class="ico ico-tend" aria-hidden="true" focusable="false"><use href="#i-tend"/></svg>Tendencia</span></td>
+        </tr>
+        <tr>
+          <td class="c-rel"><span class="rel-num">3</span><span class="rel-barra" style="--v:3" aria-hidden="true"></span></td>
+          <th scope="row" class="c-tit"><a href="detalle.html"><span class="pid">#R1JX</span> <span class="tit">Señalización en braille y relieve en edificios públicos</span></a></th>
+          <td class="c-apo"><span class="apo-num">3</span><span class="apo-lbl"> apoyos</span></td>
+          <td class="c-sen"></td>
+        </tr>
+        <tr>
+          <td class="c-rel"><span class="rel-num">2</span><span class="rel-barra" style="--v:2" aria-hidden="true"></span></td>
+          <th scope="row" class="c-tit"><a href="detalle.html"><span class="pid">#E5QG</span> <span class="tit">Vacunatorios con horario extendido</span></a></th>
+          <td class="c-apo"><span class="apo-num">1</span><span class="apo-lbl"> apoyo</span></td>
+          <td class="c-sen"></td>
+        </tr>
+        <tr>
+          <td class="c-rel"><span class="rel-num">2</span><span class="rel-barra" style="--v:2" aria-hidden="true"></span></td>
+          <th scope="row" class="c-tit"><a href="detalle.html"><span class="pid">#M0SK</span> <span class="tit">Wifi público gratuito en plazas</span></a></th>
+          <td class="c-apo"><span class="apo-num">22</span><span class="apo-lbl"> apoyos</span></td>
+          <td class="c-sen"></td>
+        </tr>
+        </tbody>
+      </table>
+  <div id="tip-rel" popover class="tip"><p>La relevancia refleja el interés ciudadano actual de cada propuesta. Combina la cantidad de apoyos recibidos con qué tan reciente es esa actividad. Una propuesta con menos apoyos puede tener mayor relevancia si está generando interés ahora, porque la plataforma busca mostrar lo que le importa a la ciudadanía hoy.</p></div>
+  <div id="tip-sen" popover class="tip"><p><svg class="ico ico-tend" aria-hidden="true" focusable="false"><use href="#i-tend"/></svg> <strong>Tendencia.</strong> Esta propuesta está en tendencia: está recibiendo un crecimiento de apoyos inusualmente alto en las últimas 48 horas.</p><p><svg class="ico ico-emer" aria-hidden="true" focusable="false"><use href="#i-emer"/></svg> <strong>Emergente.</strong> Esta propuesta es emergente: fue publicada recientemente y ya está generando un interés por encima del promedio.</p></div>
+      <nav class="paginas" aria-label="Páginas de resultados">
+        <p>Página 1 de 4</p>
+        <a class="boton" href="#">Página siguiente</a>
+      </nav>
+    </section>
+  </div>
+</main>
+<footer class="pie">
+  <div class="pie-in">
+    <p>Plataforma de participación no vinculante. Las propuestas se publican sin autor.</p>
+    <ul>
+      <li><a href="#">Términos y condiciones</a></li>
+      <li><a href="#">Cómo funciona el ranking</a></li>
+      <li><a href="#">Sobre esta demostración</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

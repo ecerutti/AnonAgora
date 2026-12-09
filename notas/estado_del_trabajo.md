@@ -6,7 +6,7 @@ Se mantiene con apoyo de los agentes pero la autoría final es del humano.
 
 ## Etapa actual
 
-Diseño específico de la demo. Las decisiones de diseño de plataforma están cerradas. Lo que queda antes de empezar a desarrollar es resolver las decisiones de diseño específicas de la demo listadas más abajo y los pendientes de `notas/recordatorios.md`, sección "Antes de iniciar el desarrollo de la demo".
+Diseño específico de la demo. Las decisiones de diseño de plataforma y las específicas de la demo están cerradas. Lo que queda antes de empezar a desarrollar son los pendientes de `notas/recordatorios.md`, sección "Antes de iniciar el desarrollo de la demo".
 
 ## Decisiones de diseño pendientes
 
@@ -18,7 +18,7 @@ No hay decisiones de diseño de plataforma pendientes. El ítem de unicidad de p
 2. ~~Stack tecnológico~~ — cerrada en DI-0001.
 3. ~~Persistencia y deployment~~ — cerrada en DI-0002.
 4. ~~Datos de prueba o seed inicial~~ — cerrada en DI-0003.
-5. Look and feel, guía visual.
+5. ~~Look and feel, guía visual~~ — cerrada en DP-0003, DI-0004 y `demo/design/guia_visual.md`.
 
 ## Recordatorios activos
 
@@ -29,6 +29,8 @@ Los recordatorios accionables viven en `notas/recordatorios.md`.
 - `notas/propuesta_guia_de_instalacion.md` — borrador preliminar con ideas sobre qué debería contener una futura guía de instalación y operación para administradores.
 
 ## Últimas decisiones cerradas
+
+- **DP-0003 — Dirección visual de la demo**, **DI-0004 — Herramienta de diseño y recursos visuales de la demo** y **`demo/design/guia_visual.md`**. Se compararon maquetas estáticas del listado y del detalle en cinco rondas: tres direcciones iniciales (utilitario cívico, editorial, paneles), tres temas del catálogo de hallmark, tres profundidades de rediseño de la maqueta de paneles y cuatro colores de acento. Decisiones: (1) herramienta de paneles recompuesta, con la búsqueda como barra sobre la tabla y el detalle en dos columnas con una ficha de datos y acciones al costado, acento azul tinta y Atkinson Hyperlegible Next y Mono; (2) emisor y aplicación con la misma base y cabecera y acento propios (grafito para el emisor); (3) título visible "Participación ciudadana con identidad anónima", sin el nombre provisorio; (4) señales del ranking como íconos propios con color, siempre con su texto. DI-0004 adopta hallmark para diseñar y verificar (descartado taste-skill, orientado a marketing) y aloja fuentes e íconos en el servidor; un CDN queda admitido para recursos no sensibles en otros despliegues, con `no-referrer` y SRI. Se actualizó `AGENTS.md`: la demo no muestra el nombre provisorio en sus pantallas.
 
 - **P-0031 — Registro del emisor guardado en lotes mezclados.** Resuelve el recordatorio de correlación entre el registro del emisor y el registro de ciudadanos, en una sesión de modelo de amenazas. El análisis confirmó que quien reúne los datos almacenados por ambos componentes podía vincular `anon_seed` con `anon_id` sin el nonce: por conteo por día, por orden de inserción, por los metadatos del almacenamiento (contador de transacciones común cuando comparten instancia de base de datos), por comparación de backups y por los logs del emisor, que podían contener el `anon_seed`. Con el salt del sistema, eso lleva del CUIT/CUIL de una persona a su identidad anónima. Decisión: (1) reunir los datos almacenados por ambos componentes no es la colusión total de P-0006 y el diseño debe resistirlo; queda fuera quien observa o modifica el sistema en funcionamiento; (2) el emisor mantiene las emisiones confirmadas en memoria (lote abierto) y las guarda por lotes, en una única transacción, en orden aleatorio y con una fecha común, y el `anon_seed` queda prohibido en sus logs; (3) el lote se evalúa una vez por día y se guarda si reúne el tamaño mínimo (default 10) o venció el plazo máximo (default 7 días), y en todo apagado ordenado; (4) la `fecha_emision` es el día de apertura del lote. Se descartaron recortar columnas, exigir almacenamiento separado, las filas de relleno y la emisión ciega. Costos aceptados: una detención abrupta del emisor pierde las emisiones del lote abierto (caso residual de P-0026, con ventana más larga), el cool-down puede acortarse en menos de 7 días, y con pocos registros los lotes son chicos (un lote de una emisión vincula de forma exacta). P-0015, P-0020, P-0022 y P-0026 quedan parcialmente supersedidos. Se actualizaron `design/threat_model.md`, `design/modelo_operativo.md`, el contrato de la capa, el glosario, el inventario de flujos, las secciones 7 y 8 de los términos y condiciones y el material de la guía de instalación. El ADR elimina además la fecha de registro del registro del ciudadano, por minimización de datos: ningún flujo la usaba y dejaba escrito qué día estuvo presente cada identidad.
 

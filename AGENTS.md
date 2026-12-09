@@ -23,7 +23,7 @@ El proyecto no tiene nombre de producto, y eso es deliberado. La idea es concept
 
 `AnonAgora` es un nombre provisorio que existe por razones prácticas: fue necesario nombrar el repositorio de GitHub y contar con un dominio para la demo. Es efímero y puede cambiar; no representa el nombre del producto.
 
-Dentro de la documentación del proyecto debe usarse terminología genérica ("la plataforma", "el sistema", "el proyecto"). El nombre `AnonAgora` solo debe aparecer en dos lugares: esta sección de `AGENTS.md` y `docs/index.md` (la página de recepción del sitio público), que inevitablemente referencian el repositorio o el dominio como tales. Para la demo de la aplicación de participación ciudadana también se usa `AnonAgora` provisionalmente, a falta de otro nombre.
+Dentro de la documentación del proyecto debe usarse terminología genérica ("la plataforma", "el sistema", "el proyecto"). El nombre `AnonAgora` solo debe aparecer en dos lugares: esta sección de `AGENTS.md` y `docs/index.md` (la página de recepción del sitio público), que inevitablemente referencian el repositorio o el dominio como tales. La demo no muestra ese nombre en sus pantallas: usa el título descriptivo "Participación ciudadana con identidad anónima" (DP-0003).
 
 Si en el futuro se decidiera darle al proyecto —o a un despliegue concreto— un nombre formal, esa sería una decisión a tomar en su momento. Hoy no está tomada y no hace falta tomarla.
 

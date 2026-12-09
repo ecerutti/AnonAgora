@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paradas a pedido en colectivos nocturnos | Participación ciudadana con identidad anónima (demostración)</title>
+<meta name="description" content="Propuestas ciudadanas no vinculantes, publicadas sin autor y apoyadas con una identidad anónima verificada.">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <symbol id="i-tend" viewBox="0 0 24 24"><g transform="translate(0 2)"><path d="M12 0.8C13.2 4 17.6 7 17.6 13a5.6 5.6 0 0 1-11.2 0c0-3 1.5-5 2.8-6.2 0 1.8.7 3 1.9 3.4C10.5 6.8 11 3.4 12 0.8z" fill="currentColor"/><path d="M12 11.2c1.3 1.3 2.4 2.6 2.4 4.4a2.4 2.4 0 0 1-4.8 0c0-1.6 1.1-3.1 2.4-4.4z" style="fill: var(--ico-luz)"/></g></symbol>
+  <symbol id="i-emer" viewBox="0 0 24 24"><path d="M12 21.5V11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 13.2C12 8.9 9.1 6.4 4.2 6.4c0 4.5 3 6.8 7.8 6.8z" style="fill: var(--ico-luz)"/><path d="M12 11.4C12 7 14.7 3.6 19.8 3.6c0 4.9-3 7.8-7.8 7.8z" fill="currentColor"/></symbol>
+</svg>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="avisos">
+  <div class="b-debug" role="status">
+    <p><strong>Modo debug activo</strong>: el sistema está registrando información adicional de diagnóstico. Antes de cada acción te vamos a pedir confirmación.</p>
+  </div>
+  <div class="b-ficticio">
+    <p><strong>Demostración</strong>: las propuestas iniciales y su actividad son ficticias. <a href="#">Sobre esta demostración</a></p>
+  </div>
+</div>
+<header class="cab">
+  <div class="cab-in">
+    <a class="marca" href="listado.html"><span class="marca-nombre">Participación ciudadana</span> <span class="marca-desc">con identidad anónima</span></a>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="listado.html" aria-current="page">Propuestas</a></li>
+        <li><a href="#">Nueva propuesta</a></li>
+        <li><a href="#">Mi identidad</a></li>
+        <li><form action="salir" method="post"><button type="button" class="enlace">Salir</button></form></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="contenido" class="principal detalle">
+  <p class="volver"><a href="listado.html">Volver a las propuestas</a></p>
+  <article class="propuesta" aria-labelledby="t-prop">
+    <header class="prop-cab">
+      <h1 id="t-prop" class="prop-titulo">Paradas a pedido en colectivos nocturnos</h1>
+      <dl class="datos">
+        <div><dt>Número</dt><dd class="pid-dato">#7QX4</dd></div>
+        <div><dt>Publicada</dt><dd><time datetime="2026-12-06">6 de diciembre de 2026</time></dd></div>
+        <div><dt>Apoyos</dt><dd class="dato-fuerte">70</dd></div>
+        <div><dt>Relevancia</dt><dd>100 <button class="info" type="button" popovertarget="tip-rel" aria-label="Qué es la relevancia">?</button></dd></div>
+        <div><dt>Señales</dt><dd class="dato-senales"><span class="senal senal-t"><svg class="ico ico-tend" aria-hidden="true" focusable="false"><use href="#i-tend"/></svg>Tendencia</span><span class="senal senal-e"><svg class="ico ico-emer" aria-hidden="true" focusable="false"><use href="#i-emer"/></svg>Emergente</span> <button class="info" type="button" popovertarget="tip-sen" aria-label="Qué significan las señales">?</button></dd></div>
+      </dl>
+    </header>
+
+    <div class="acciones">
+      <form action="#"><button class="boton boton-primario" type="button">Apoyar esta propuesta</button></form>
+      <a class="boton boton-secundario" href="#">Crear una propuesta vinculada</a>
+      <p class="nota-accion">Tu apoyo se suma al conteo público. Nadie puede ver quiénes apoyaron.</p>
+    </div>
+
+    <div class="cuerpo">
+      <p>Propongo que los colectivos que circulan entre las 22 y las 6 permitan bajar en cualquier punto seguro del recorrido, aunque no haya parada, a pedido de quien viaja.</p>
+      <h2>Por qué</h2>
+      <ul>
+        <li>De noche, caminar varias cuadras desde la parada hasta casa expone a robos y acosos.</li>
+        <li>Muchas paradas nocturnas no tienen iluminación ni refugio (ver la propuesta vinculada).</li>
+        <li>Hay experiencias similares en otras ciudades del país y del exterior.</li>
+      </ul>
+      <h2>Cómo funcionaría</h2>
+      <ol>
+        <li>La persona avisa al chofer con una cuadra de anticipación.</li>
+        <li>El chofer detiene el colectivo en el primer lugar seguro: sin doble fila y con buena visibilidad.</li>
+        <li>Las unidades que prestan el servicio lo señalizan con un cartel visible.</li>
+      </ol>
+      <p>Referencia: <span class="url-plana">https://transporte.example/paradas-nocturnas</span></p>
+    </div>
+
+    <section class="vinculos">
+      <h2>Propuestas que menciona</h2>
+      <ul class="lista-vinculos"><li><a href="#"><span class="pid">#Q7WB</span> Iluminación y refugios en todas las paradas de colectivo</a><span class="vinc-dato">55 apoyos</span></li></ul>
+      <h2>Propuestas que la mencionan</h2>
+      <p class="vacio">Todavía ninguna.</p>
+    </section>
+  </article>
+
+  <div id="tip-rel" popover class="tip"><p>La relevancia refleja el interés ciudadano actual de cada propuesta. Combina la cantidad de apoyos recibidos con qué tan reciente es esa actividad. Una propuesta con menos apoyos puede tener mayor relevancia si está generando interés ahora, porque la plataforma busca mostrar lo que le importa a la ciudadanía hoy.</p></div>
+  <div id="tip-sen" popover class="tip"><p><svg class="ico ico-tend" aria-hidden="true" focusable="false"><use href="#i-tend"/></svg> <strong>Tendencia.</strong> Esta propuesta está en tendencia: está recibiendo un crecimiento de apoyos inusualmente alto en las últimas 48 horas.</p><p><svg class="ico ico-emer" aria-hidden="true" focusable="false"><use href="#i-emer"/></svg> <strong>Emergente.</strong> Esta propuesta es emergente: fue publicada recientemente y ya está generando un interés por encima del promedio.</p></div>
+
+  <section class="anotacion" aria-label="Anotación de la maqueta">
+    <p class="anotacion-lbl">Anotación de la maqueta, fuera de la pantalla real: así se ve una propuesta retirada. Usa la misma plantilla que cualquier otra; solo cambia su contenido (P-0023).</p>
+  <article class="propuesta" aria-labelledby="t-tomb">
+    <header class="prop-cab">
+      <h2 id="t-tomb" class="prop-titulo">Propuesta removida por orden judicial</h2>
+      <dl class="datos">
+        <div><dt>Número</dt><dd class="pid-dato">#3MRT</dd></div>
+        <div><dt>Publicada</dt><dd><time datetime="2026-11-19">19 de noviembre de 2026</time></dd></div>
+        <div><dt>Apoyos</dt><dd class="dato-fuerte">0</dd></div>
+        <div><dt>Relevancia</dt><dd>0 <button class="info" type="button" popovertarget="tip-rel" aria-label="Qué es la relevancia">?</button></dd></div>
+        <div><dt>Señales</dt><dd class="dato-senales">Ninguna</dd></div>
+      </dl>
+    </header>
+
+    <div class="acciones">
+      <form action="#"><button class="boton boton-primario" type="button">Apoyar esta propuesta</button></form>
+      <a class="boton boton-secundario" href="#">Crear una propuesta vinculada</a>
+      <p class="nota-accion">Tu apoyo se suma al conteo público. Nadie puede ver quiénes apoyaron.</p>
+    </div>
+
+    <div class="cuerpo">
+      <p>Esta propuesta fue retirada para cumplir una orden judicial recibida por quien administra la plataforma. Su contenido, sus apoyos y los vínculos que declaraba fueron eliminados y no se conservan en el sistema. El retiro no es una evaluación de las ideas que planteaba. Las propuestas que la mencionaban siguen publicadas. La fecha que se muestra es la del retiro.</p>
+    </div>
+
+    <section class="vinculos">
+      <h3>Propuestas que menciona</h3>
+      <p class="vacio">Ninguna.</p>
+      <h3>Propuestas que la mencionan</h3>
+      <ul class="lista-vinculos"><li><a href="#"><span class="pid">#T8HC</span> Protocolo de convivencia para ferias en espacios públicos</a><span class="vinc-dato">25 apoyos</span></li></ul>
+    </section>
+  </article>
+
+  </section>
+</main>
+<footer class="pie">
+  <div class="pie-in">
+    <p>Plataforma de participación no vinculante. Las propuestas se publican sin autor.</p>
+    <ul>
+      <li><a href="#">Términos y condiciones</a></li>
+      <li><a href="#">Cómo funciona el ranking</a></li>
+      <li><a href="#">Sobre esta demostración</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

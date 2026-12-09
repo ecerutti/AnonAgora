@@ -11,11 +11,11 @@ El sistema se compone de una **capa de identidad anónima verificada** reutiliza
 | Tipo de tarea | Leer primero | Profundizar solo si hace falta |
 |---|---|---|
 | Cualquier modificación del repo | `AGENTS.md` + `notas/estado_del_trabajo.md` | — |
-| Diseño/desarrollo de la **demo** (etapa actual) | `notas/estado_del_trabajo.md`, `notas/recordatorios.md`, `demo/README.md`, DP-0001, DP-0002 | `contexto/sintesis_del_proyecto.md`, `demo/design/capa_de_identidad/simulacion_autenticar.md`, notas sueltas en `demo/` |
+| Diseño/desarrollo de la **demo** (etapa actual) | `notas/estado_del_trabajo.md`, `notas/recordatorios.md`, `demo/README.md`, DP-0001, DP-0002 | `contexto/sintesis_del_proyecto.md`, `demo/design/capa_de_identidad/simulacion_autenticar.md`, `demo/design/guia_visual.md` (interfaz), notas sueltas en `demo/` |
 | Crear o modificar un **ADR** | `design/adr/README.md` (convención y criterios) + índice de ADRs de abajo → abrir solo los ADRs relacionados | `design/glosario.md` |
 | **Capa de identidad** / criptografía / AUTENTICAR | Síntesis §3 → P-0013, P-0014, P-0015, P-0025, P-0026, P-0031 + `design/capa_de_identidad/README.md` (contrato) | `identity_model.md`, `docs/autenticar.md` (referencia OIDC completa), `docs/zk_jwt_investigacion.md` (solo para ZK profundo) |
 | **Plataforma participativa** (reglas funcionales) | Síntesis §4 → los ADRs del tema según índice de abajo | `vinculacion_de_propuestas.md`, `docs/propuesta/02` |
-| **UX / flujos / interfaces** | `notas/inventario_de_flujos_ui_ux.md` (10 flujos + huecos H-1..H-12) + DP-0002 (alcance del MVP) | P-0005, P-0010, P-0020 (modo debug) |
+| **UX / flujos / interfaces** | `notas/inventario_de_flujos_ui_ux.md` (10 flujos + huecos H-1..H-12) + DP-0002 (alcance del MVP) + `demo/design/guia_visual.md` (aspecto visual) | P-0005, P-0010, P-0020 (modo debug), DP-0003, DI-0004 |
 | **Textos que ve el ciudadano** (pantallas, tutorial, T&C, mensajes) | `design/glosario.md` (vocabulario: "identidad anónima", no "pseudónimo") + `AGENTS.md`, "Promesas de anonimato" + `design/aplicaciones/participacion_ciudadana/textos_para_el_ciudadano.md` | Los ADRs que sostienen cada afirmación |
 | **Seguridad / amenazas / operador** | `design/threat_model.md` + `design/modelo_operativo.md` | P-0006, P-0020, P-0024, P-0031 |
 | **Portal público / GitHub Pages** | `docs/index.md` + `docs/_config.yml` (tema jekyll-theme-slate; Pages sirve `docs/` y el sitio público es solo `index.md` + `propuesta/`). **Regla:** todo nuevo `.md` técnico en `docs/` (fuera de `propuesta/`) debe agregarse al `exclude:` del `_config.yml` — la exclusión es explícita por archivo, no genérica (el `include`/`exclude` con globs del Jekyll de Pages resultó no confiable). | `docs/propuesta/README.md` |
@@ -70,12 +70,14 @@ Estados: todos **Activos** salvo donde se indica. La carpeta indica el ámbito; 
 
 - **DP-0001** — La demo simula AUTENTICAR (pantallas con banner "SIMULACIÓN") y omite ZK; ambas omisiones son del entorno demo, no del diseño.
 - **DP-0002** — *(transversal)* Alcance del MVP = diseño completo de plataforma salvo DP-0001 (incluye los 7 filtros, revisor real, modo debug completo, retiro legal por CLI, parámetros de producción); visitantes sin sesión en solo lectura; CUIL ficticio con prefijo `99-`; sin mecanismos anti-abuso propios (limitación aceptada).
+- **DP-0003** — *(transversal)* Dirección visual: paneles con acento azul tinta y Atkinson Hyperlegible (rediseño completo con hallmark de la maqueta de paneles); emisor y aplicación con la misma base y cabecera y acento propios; título visible "Participación ciudadana con identidad anónima"; señales del ranking como íconos propios con color y texto, no emojis.
 
 ### Demo (implementación) — `demo/implementation/adr/`
 
 - **DI-0001** — Stack: TypeScript/Node 22, HTML en servidor + JS mínimo (Hono JSX), PostgreSQL + Kysely, `@node-rs/argon2`, esbuild, Vitest.
 - **DI-0002** — Emisor y aplicación como dos servicios (Compose, esquemas separados); logs en archivos del contenedor con purga propia (no en la base: backups de 30 días); sesiones en memoria; secretos por env.
 - **DI-0003** — Seed: apoyantes ficticios efímeros (clave al azar descartada, sin identidades), fechas relativas a la carga + comando de oleada solo sobre propuestas del seed, carga con las reglas de la app y reloj inyectable, tombstone por retiro real, aviso global de contenido ficticio.
+- **DI-0004** — hallmark (commit `04977e1`) para diseñar y verificar la interfaz, como herramienta del agente y no dependencia de la demo; fuentes e íconos alojados en el servidor de la demo (un CDN solo para recursos no sensibles, con `no-referrer` y SRI, en otros despliegues).
 
 ## Índice de documentos no-ADR
 
@@ -110,6 +112,8 @@ Estados: todos **Activos** salvo donde se indica. La carpeta indica el ámbito; 
 ### `demo/` e `implementation/`
 
 - `demo/README.md` — regla de herencia: la demo hereda todo el diseño general; solo registra sus simplificaciones.
+- `demo/design/guia_visual.md` — guía visual de la demo (DP-0003, DI-0004): tokens de color y tipografía, estructura de pantalla, los tres avisos obligatorios, componentes (ranking, señales, ficha, diálogo de confirmación), estados, celular, accesibilidad y verificación con hallmark.
+- `demo/design/maqueta/` — maqueta estática de referencia (listado y detalle) de la dirección visual, con CSS y fuentes; prevalece la guía visual.
 - `demo/design/capa_de_identidad/simulacion_autenticar.md` — pantallas simuladas de ANSES/ARCA con banner de simulación obligatorio; sin campo de clave, solo CUIL ficticio `99-`.
 - `demo/design/aplicaciones/participacion_ciudadana/i18n_y_a11y.md` — demo monolingüe es-AR, accesibilidad WCAG nivel A.
 - `demo/design/aplicaciones/participacion_ciudadana/textos_de_la_demo.md` — valores de los parámetros de los textos en la demo, recuadro "esto es un ejemplo" en los T&C, sección "Sobre esta demostración" y aviso global de contenido ficticio (DI-0003).
