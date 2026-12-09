@@ -177,7 +177,7 @@ El retiro lo ejecuta quien administra la plataforma ante una orden judicial, o p
 
 - tu identidad anónima y un valor derivado de tu frase secreta que permite verificarla, pero no la frase;
 - una clave generada al azar y cifrada con tu frase secreta, que la plataforma solo puede usar mientras tenés la sesión abierta, para reconocer tus apoyos y tu límite de propuestas;
-- el día en que te registraste, si completaste el tutorial y qué versión de estos términos aceptaste;
+- si completaste el tutorial y qué versión de estos términos aceptaste;
 - tus propuestas, **sin indicar quién las escribió**;
 - para controlar el límite de propuestas, el día de cada publicación del último año, **sin tu identidad** y sin indicar cuál publicaste;
 - tus apoyos, **sin tu identidad**;

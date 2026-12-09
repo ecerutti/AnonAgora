@@ -4,7 +4,7 @@ Cosas a recordar en momentos específicos del desarrollo del proyecto. Cada reco
 
 ## Antes de iniciar el desarrollo de la demo
 
-- **Evaluar si la aplicación necesita guardar la fecha de registro del ciudadano.** El registro del ciudadano incluye `fecha_registro` con granularidad de día (`notas/inventario_de_flujos_ui_ux.md`, F-AP-01, paso 3) y los términos y condiciones lo informan (sección 7). Ningún ADR ni flujo usa ese dato. P-0031 deja constancia de que no debilita la protección de los lotes de emisión y de que su permanencia debe evaluarse por separado, como cuestión de minimización de datos (P-0006). Si se elimina, cambian el inventario de flujos y la sección 7 de los términos; conviene resolverlo antes del desarrollo porque afecta el modelo de datos del registro del ciudadano.
+Sin recordatorios pendientes en esta sección.
 
 
 ## Luego de desarrollar la plataforma
