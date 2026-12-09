@@ -1,6 +1,6 @@
 # P-0026 — Contrato de entrega entre emisor y aplicación destino
 
-**Estado:** Activo
+**Estado:** Parcialmente supersedido por P-0031
 
 ## Contexto
 

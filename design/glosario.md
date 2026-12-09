@@ -84,11 +84,11 @@ _Referencia: P-0013 (Decisión 3), P-0015 (Decisión 2)._
 
 **cool-down**
 
-Período mínimo que debe transcurrir entre emisiones sucesivas de identidad anónima para un mismo ciudadano, medido desde la `fecha_emision` registrada por el emisor. El valor por defecto es 6 meses; es configurable por el operador. Durante el cool-down el emisor rechaza nuevas solicitudes del mismo `anon_seed`.
+Período mínimo que debe transcurrir entre emisiones sucesivas de identidad anónima para un mismo ciudadano, medido desde la `fecha_emision` registrada por el emisor. El valor por defecto es 6 meses; es configurable por el operador. Durante el cool-down el emisor rechaza nuevas solicitudes del mismo `anon_seed`. La `fecha_emision` es el día en que se abrió el lote de emisión correspondiente (ver entrada), por lo que el cool-down puede terminar unos días antes de lo que indicaría el día real de la emisión, nunca después.
 
 El cool-down es el principal mecanismo de control de abuso del sistema: impone un costo temporal que desincentiva la acumulación de identidades múltiples. El sistema no puede distinguir entre un ciudadano que genuinamente perdió sus credenciales y uno que simula haberlas perdido; esta limitación es aceptada dentro del modelo de amenazas intermedio de P-0006.
 
-_Referencia: P-0015 (Decisión 1)._
+_Referencia: P-0015 (Decisión 1), P-0031 (Decisión 4)._
 
 **frase secreta**
 
@@ -152,15 +152,23 @@ _Referencia: P-0014, P-0015 (Decisión 4)._
 
 Componente de la capa de identidad que verifica el JWT de AUTENTICAR, deriva el `anon_seed`, genera el `anon_id` y la prueba ZK, y entrega la tupla `{pseudónimo, anon_id, prueba ZK}` a la aplicación destino. La entrega ocurre una sola vez, en el momento del registro del ciudadano. A partir de ese momento el emisor no participa en el funcionamiento cotidiano de la aplicación destino.
 
-El emisor almacena únicamente `{anon_seed, fecha_emision}` por cada ciudadano registrado.
+El emisor almacena únicamente `{anon_seed, fecha_emision}` por cada ciudadano registrado, y guarda esas filas por lotes (ver lote de emisión).
 
-_Referencia: P-0015, `design/capa_de_identidad/README.md`._
+_Referencia: P-0015, P-0031, `design/capa_de_identidad/README.md`._
 
 **JWKS histórico**
 
 Registro de todas las claves públicas que AUTENTICAR publicó, indexadas por `kid`. El emisor lo mantiene para que las pruebas ZK generadas bajo claves ya rotadas sigan siendo verificables. Sin este registro, una rotación de clave por parte de AUTENTICAR haría inverificables las pruebas anteriores.
 
 _Referencia: P-0014._
+
+**lote de emisión**
+
+Grupo de emisiones confirmadas que el emisor guarda juntas: en una única transacción, con las filas en orden aleatorio y todas con la misma `fecha_emision`, que es el día en que se abrió el lote. Mientras no se guarda, el lote está **abierto** y vive solo en la memoria del emisor, que lo consulta para verificar unicidad y cool-down. El emisor evalúa el lote abierto una vez por día y lo guarda si reúne el **tamaño mínimo del lote** (default 10 emisiones) o si venció el **plazo máximo del lote** (default 7 días); también lo guarda en todo apagado ordenado. Ambos parámetros son configurables por el operador.
+
+El lote existe para que los datos almacenados por el emisor y por la aplicación destino, aun reunidos, no permitan saber qué `anon_seed` corresponde a qué `anon_id`: solo muestran qué emisiones se guardaron juntas.
+
+_Referencia: P-0031._
 
 **prueba ZK**
 

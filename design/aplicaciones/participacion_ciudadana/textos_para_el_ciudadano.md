@@ -171,7 +171,7 @@ El retiro lo ejecuta quien administra la plataforma ante una orden judicial, o p
 
 ### 7. Qué datos se guardan
 
-**Al verificar tu identidad**, el componente que emite las identidades anónimas guarda un valor derivado de tu CUIT o CUIL, que no permite recuperar el número. Los usa solo para que cada persona tenga una sola identidad por vez. Ese componente no guarda nada que permita vincular la identidad anónima con vos.
+**Al verificar tu identidad**, el componente que emite las identidades anónimas guarda un valor derivado de tu CUIT o CUIL, que no permite recuperar el número. Los usa solo para que cada persona tenga una sola identidad por vez. Ese componente no guarda nada que permita vincular la identidad anónima con vos. Guarda esos datos por grupos, mezclados con los de otras personas que se registraron en los mismos días, para que el momento de tu registro no te distinga.
 
 **En la plataforma** se guarda:
 
@@ -191,7 +191,7 @@ La plataforma está diseñada para separar tu identidad real de lo que hacés en
 
 - **El servicio de verificación** ({verificadores}) puede saber que te verificaste para usar esta plataforma. No recibe información sobre lo que hacés en ella.
 - **Lo que escribís podría identificarte** si dejas detalles personales o información que le permita a alguien reconocerte.
-- **Cuando hay poca actividad**, tu participación se distingue menos de la de los demás. Las protecciones que dependen de mezclar tu actividad con la de otras personas son más débiles en esos momentos.
+- **Cuando hay poca actividad**, tu participación se distingue menos de la de los demás. Las protecciones que dependen de mezclar tu actividad con la de otras personas son más débiles en esos momentos. Lo mismo pasa con tu registro: los datos de tu verificación se guardan mezclados con los de quienes se registraron en los mismos días, y si fueron pocas personas, esa mezcla protege menos.
 - **Tu dispositivo y tu conexión** quedan fuera del alcance de la plataforma. Quien tenga acceso a tu dispositivo o a tu navegador, o tu proveedor de internet, puede saber que usás este sitio.
 - **El diseño no protege frente a que todos los responsables del sistema se pongan de acuerdo** para identificarte, ni frente a alguien que controle por completo su infraestructura.
 - **Modo de diagnóstico.** Si quien administra la plataforma activa este modo para resolver un problema técnico, todas las pantallas muestran un aviso visible, los registros técnicos son más detallados y la plataforma te pide confirmación antes de cada acción.
@@ -258,5 +258,6 @@ P-0023 define dos causales por defecto. El título del aviso que reemplaza a la 
 - P-0028 — Visibilidad del pseudónimo durante la sesión
 - P-0029 — Registro de apoyos desvinculado de la identidad y señales temporales del ranking
 - P-0030 — Registro del cupo desvinculado de la identidad y clave del ciudadano envuelta
+- P-0031 — Registro del emisor guardado en lotes mezclados
 - `design/aplicaciones/participacion_ciudadana/vinculacion_de_propuestas.md` — Vinculación entre propuestas
 - `notas/inventario_de_flujos_ui_ux.md` — F-AP-01 (onboarding) y H-2

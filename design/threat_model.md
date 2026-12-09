@@ -137,6 +137,8 @@ La arquitectura busca **reducir la información almacenada en cada sistema** par
 
 Sin embargo, en un sistema centralizado no es posible garantizar protección completa frente a colusión total entre todos los componentes.
 
+P-0031 precisa dónde empieza la colusión total para el vínculo entre los dos identificadores del sistema, el `anon_seed` del emisor y el `anon_id` de la aplicación destino. Reunir los **datos almacenados** por ambos componentes —sus bases, los backups de estas y la configuración del despliegue— no es colusión total: el diseño debe resistir ese caso, que es además el de un despliegue con un solo operador. Lo resiste hasta el tamaño del grupo de emisiones que el emisor guarda juntas; con pocos registros ese grupo es chico. La colusión total y el compromiso de la infraestructura empiezan cuando alguien observa o modifica el **sistema en funcionamiento**, porque durante cada emisión el emisor conoce ambos identificadores a la vez.
+
 ### Requerimientos legales
 
 Autoridades judiciales o regulatorias pueden exigir acceso a información disponible en los sistemas operativos o solicitar la preservación de registros.

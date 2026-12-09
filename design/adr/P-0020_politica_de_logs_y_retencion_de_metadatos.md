@@ -1,6 +1,6 @@
 # P-0020 — Política de logs y retención de metadatos
 
-**Estado:** Parcialmente supersedido por P-0029
+**Estado:** Parcialmente supersedido por P-0029 y P-0031
 
 ## Contexto
 

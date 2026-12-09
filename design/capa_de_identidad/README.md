@@ -41,16 +41,17 @@ La verificación atómica final de unicidad ocurre en el commit de la entrega (P
 La mecánica de la entrega está definida en P-0026:
 
 - **Entregar.** El emisor envía la tupla y el identificador del flujo de emisión por el canal servidor a servidor. La aplicación destino verifica la prueba ZK, convierte la reserva del pseudónimo en un registro pendiente con plazo de vigencia (default 30 minutos) y responde con un ticket opaco de un solo uso. El emisor descarta de inmediato el `anon_id` y la prueba ZK. El navegador del ciudadano lleva a la aplicación destino solo el ticket, nunca la tupla.
-- **Confirmar.** Cuando la aplicación destino persiste el registro definitivo del ciudadano, confirma al emisor con el identificador del flujo, con reintentos. Recién entonces el emisor persiste `{anon_seed, fecha_emision}` y consume el cool-down (P-0022 Dec 3).
+- **Confirmar.** Cuando la aplicación destino persiste el registro definitivo del ciudadano, confirma al emisor con el identificador del flujo, con reintentos. Recién entonces el emisor consume el cool-down (P-0022 Dec 3): agrega el `anon_seed` a su lote abierto, en memoria, y guarda la fila `{anon_seed, fecha_emision}` más tarde, junto con las demás del lote (P-0031).
 
-Entre la entrega y la confirmación, el emisor conserva `{anon_seed, identificador del flujo}` **solo en memoria**: ambos nunca coexisten en almacenamiento persistente del emisor. Todas las operaciones del protocolo de emisión se autentican mutuamente con mTLS.
+Entre la entrega y la confirmación, el emisor conserva `{anon_seed, identificador del flujo}` **solo en memoria**: ambos nunca coexisten en almacenamiento persistente del emisor. Después de la confirmación, el `anon_seed` sigue en memoria, en el lote abierto, hasta que el lote se guarda: en una única transacción, en orden aleatorio y con una fecha común. El emisor evalúa el lote una vez por día y lo guarda si reúne el tamaño mínimo (default 10 emisiones) o si venció su plazo máximo (default 7 días); también lo guarda en todo apagado ordenado (P-0031). Todas las operaciones del protocolo de emisión se autentican mutuamente con mTLS.
 
 ### Qué garantiza la capa
 
 - **Una identidad anónima activa por ciudadano real, por aplicación destino**, sujeta al cool-down configurable (default 6 meses) entre emisiones sucesivas (P-0015 Decisión 1).
 - **Auditoría criptográfica autónoma**: cualquier auditor externo puede verificar, con información pública, que cada `anon_id` emitido proviene de un ciudadano real verificado por el verificador externo, sin necesidad de cruzar datos con el emisor (P-0014).
 - **Separación criptográfica entre `anon_seed` y `anon_id`**: el `anon_id` se deriva con un nonce aleatorio que se descarta inmediatamente, lo que hace que el vínculo entre ambos identificadores no pueda reconstruirse aunque se acceda al estado del emisor (P-0015 Decisión 3).
-- **El emisor no almacena `anon_ids` ni asociaciones con ciudadanos**: solo retiene la tupla mínima `{anon_seed, fecha_emision}`, con la fecha a granularidad de día (P-0015 Decisión 2).
+- **El emisor no almacena `anon_ids` ni asociaciones con ciudadanos**: solo retiene la tupla mínima `{anon_seed, fecha_emision}`, con la fecha a granularidad de día (P-0015 Decisión 2). La fecha es el día en que se abrió el lote en que se guardó la emisión (P-0031).
+- **Separación también frente a los datos almacenados por ambos componentes**: el emisor guarda sus filas en lotes mezclados, de modo que quien reúna las bases, los backups y la configuración del emisor y de la aplicación destino puede saber qué emisiones se guardaron juntas, pero no qué `anon_seed` corresponde a qué `anon_id`. Con pocos registros los lotes son chicos y la protección es menor (P-0031).
 
 ### Qué no es responsabilidad de la capa
 

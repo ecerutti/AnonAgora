@@ -1,6 +1,6 @@
 # P-0022 — Comportamiento ante fallos de servicios externos y componentes críticos
 
-**Estado:** Activo
+**Estado:** Parcialmente supersedido por P-0031
 
 ## Contexto
 

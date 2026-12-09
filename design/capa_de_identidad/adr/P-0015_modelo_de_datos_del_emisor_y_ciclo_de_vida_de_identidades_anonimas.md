@@ -1,6 +1,6 @@
 # P-0015 — Modelo de datos del emisor y ciclo de vida de identidades anónimas
 
-**Estado:** Activo
+**Estado:** Parcialmente supersedido por P-0031
 
 ## Contexto
 
