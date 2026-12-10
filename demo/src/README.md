@@ -56,10 +56,10 @@ propia.
 ## Despliegue
 
 `Dockerfile` construye una sola imagen para los dos servicios: verifica tipos, corre los tests
-que no usan base y genera el build. `docker-compose.yml` levanta el emisor y la aplicación
-como dos servicios de esa imagen, cada uno con sus propias variables y un chequeo de salud en
-`/salud`. Requiere `DATABASE_URL` en el entorno y admite `URL_PUBLICA_EMISOR` y
-`URL_PUBLICA_APLICACION`.
+que no usan base (con `DATABASE_URL` vacía, aunque el entorno de build la reciba) y genera el
+build. `docker-compose.yml` levanta el emisor y la aplicación como dos servicios de esa imagen,
+cada uno con sus propias variables y un chequeo de salud en `/salud`. Requiere `DATABASE_URL`
+en el entorno y admite `URL_PUBLICA_EMISOR` y `URL_PUBLICA_APLICACION`.
 
 ```sh
 DATABASE_URL=postgres://usuario:clave@servidor:5432/base docker compose up -d --build
@@ -67,3 +67,6 @@ DATABASE_URL=postgres://usuario:clave@servidor:5432/base docker compose up -d --
 
 Al arrancar, cada servicio migra su esquema (reintenta si la base todavía no acepta
 conexiones) y la aplicación carga los datos iniciales solo si la base no tiene propuestas.
+
+La demo publicada se despliega como lo haría un sistema real: el emisor y la aplicación tienen
+cada uno su propio dominio, y `URL_PUBLICA_EMISOR` y `URL_PUBLICA_APLICACION` apuntan a ellos.

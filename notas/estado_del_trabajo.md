@@ -6,20 +6,16 @@ Se mantiene con apoyo de los agentes pero la autoría final es del humano.
 
 ## Etapa actual
 
-Desarrollo de la demo. Las decisiones de diseño de plataforma y las específicas de la demo están cerradas. El código vive en `demo/src/` (ver `demo/src/README.md`).
+Desarrollo de la demo. Las decisiones de diseño de plataforma y las específicas de la demo están cerradas. El código vive en `demo/src/` (ver `demo/src/README.md`). La demo está publicada desde el 2026-12-09 y se construye a la vista: lo que llega a `main` se publica.
 
 **Construido:** los dos servicios (emisor y aplicación destino) con su build, la imagen y el Compose; la base con un esquema por servicio y migraciones; el registro de eventos de P-0020 con purga propia; el layout común con la barra superior, los tres avisos y las fuentes alojadas en el servidor; la carga de los datos iniciales de DI-0003 al arrancar; el listado de propuestas (F-AP-04, sin búsqueda ni filtros) con seis órdenes en pares; el detalle de cada propuesta (F-AP-06) en modo visitante; y los términos y condiciones como página de consulta. Las pantallas están verificadas con hallmark.
 
-**Próximo:** el registro y el ingreso (F-CI-01, F-AP-01, F-AP-02 y F-AP-03). Mientras no existan, "Ingresar" y "Registrarme" no llevan a ninguna pantalla.
+**Próximo:** acercar los dos servicios a dos servidores separados, como en un despliegue real: un usuario de base por servicio con permisos solo sobre su esquema (DI-0002) y una imagen por servicio, para que ninguno lleve el código del otro. Después, el registro y el ingreso (F-CI-01, F-AP-01, F-AP-02 y F-AP-03). Mientras no existan, "Ingresar" y "Registrarme" no llevan a ninguna pantalla.
 
 **Pendientes del desarrollo, sin decisión tomada:**
 
-- Cómo accede el ciudadano al emisor en el despliegue (dominio propio o ruta; DI-0002 lo deja abierto). Define el valor de `URL_PUBLICA_EMISOR`.
-- Si la demo se publica antes de que exista el registro.
-- La fecha de vigencia de los T&C (`aplicacion/textos_del_despliegue.ts`) es provisoria: debe ser la de la primera publicación.
 - Los cuerpos de las propuestas iniciales (`aplicacion/semilla/textos.ts`) esperan revisión del responsable y una pasada única por el revisor de lenguaje.
 - La sección 3 de los T&C dice "Tu pseudónimo y tu frase secreta son tu credencial", contra la regla del glosario para los textos que ve el ciudadano.
-- Usuarios de base restringidos por esquema (DI-0002, "si el entorno lo permite"): falta verificar qué admite el entorno.
 
 ## Decisiones de diseño pendientes
 
@@ -42,6 +38,8 @@ Los recordatorios accionables viven en `notas/recordatorios.md`.
 - `notas/propuesta_guia_de_instalacion.md` — borrador preliminar con ideas sobre qué debería contener una futura guía de instalación y operación para administradores.
 
 ## Últimas decisiones cerradas
+
+- **Publicación de la demo.** La demo se publicó el 2026-12-09, antes de que exista el registro, con el listado, el detalle y los términos y condiciones; la vigencia de los T&C es esa fecha. Resuelve lo que DI-0002 dejaba abierto sobre cómo accede el ciudadano a cada servicio: el emisor y la aplicación tienen cada uno su propio dominio, porque la demo busca parecerse a un despliegue real. El build de la imagen corre los tests sin base aunque el entorno de build reciba `DATABASE_URL`.
 
 - **Base del desarrollo de la demo (`demo/src/`).** Primera etapa del código, probada de punta a punta en un entorno local antes de publicarla. Decisiones de UX tomadas en el camino: el listado se reordena al elegir un criterio, sin botón (el botón queda solo como respaldo sin JavaScript), y ofrece cada orden con su inverso (mayor y menor relevancia, más y menos apoyos, más recientes y más antiguas); los cuerpos se renderizan con `markdown-it`, sin HTML, imágenes ni enlaces activos (P-0018). El banner de simulación cambia el emoji ⚠️ por un ícono SVG y la raya por dos puntos, porque hallmark no admite excepciones a esas reglas; se actualizaron `simulacion_autenticar.md` y la guía visual, y DP-0003 queda como está. Las rutas "Ingresar" y "Registrarme" esperan el registro.
 

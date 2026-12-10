@@ -7,6 +7,11 @@ Cosas a recordar en momentos específicos del desarrollo del proyecto. Cada reco
 Sin recordatorios pendientes en esta sección.
 
 
+## Al desarrollar el registro y el ingreso de la demo
+
+- **Cookies acotadas a cada servicio.** En la demo publicada, el emisor y la aplicación tienen dominios propios que comparten el dominio registrable, así que para el navegador son el mismo sitio y `SameSite` no los separa. Las cookies de cada servicio deben quedar acotadas a su propio host (sin atributo `Domain`), para que ninguna viaje al otro servicio.
+
+
 ## Luego de desarrollar la plataforma
 
 - **Guía de instalación y operación.** Desarrollar una guía para administradores que incluya buenas prácticas, cuidados, recomendaciones y advertencias para minimizar los riesgos de revelar la identidad real del participante (por ejemplo: correlacionando logs, persistiendo información sensible, etc.). El material en gestación para esta guía vive en `notas/propuesta_guia_de_instalacion.md`.

@@ -14,5 +14,5 @@ export const TEXTOS_DEL_DESPLIEGUE = {
   catalogoDeCausales: CATALOGO_DE_CAUSALES.map((c) => c.corto),
   tcVersion: 1,
   /** La fecha de la primera publicación de la demo. */
-  tcVigencia: '2026-12-10',
+  tcVigencia: '2026-12-09',
 } as const;

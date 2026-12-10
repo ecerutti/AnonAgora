@@ -1,11 +1,12 @@
 # Una sola imagen para los dos servicios de la demo (DI-0002); cada servicio la arranca con
-# su propio comando. El build verifica tipos y corre los tests que no necesitan base.
+# su propio comando. El build verifica tipos y corre los tests que no necesitan base: vacía
+# DATABASE_URL para omitir los que la usan aunque el entorno de build la reciba.
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-fund --no-audit
 COPY . .
-RUN npm run tipos && npm test && npm run build && npm prune --omit=dev
+RUN npm run tipos && DATABASE_URL= npm test && npm run build && npm prune --omit=dev
 
 FROM node:22-bookworm-slim
 ENV NODE_ENV=production \
