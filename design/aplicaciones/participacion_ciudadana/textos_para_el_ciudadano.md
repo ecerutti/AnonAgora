@@ -137,7 +137,7 @@ Participan personas que verificaron su identidad real con {verificadores}. Con e
 
 ### 3. Tu identidad anónima y tu frase secreta
 
-- Tu pseudónimo y tu frase secreta son tu credencial. Quien los conozca puede participar en tu nombre.
+- Tu identidad anónima y tu frase secreta son tu credencial. Quien las conozca puede participar en tu nombre.
 - La frase secreta no se guarda en la plataforma y **no se puede recuperar ni restablecer** por ningún medio.
 - Una identidad anónima no se puede dar de baja, ni a tu pedido ni por decisión de quien administra la plataforma. Si obtenés una identidad nueva después de {cooldown}, la anterior no se anula.
 - Cuidar tu credencial es tu responsabilidad.

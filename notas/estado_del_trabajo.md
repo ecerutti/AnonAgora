@@ -15,7 +15,6 @@ Desarrollo de la demo. Las decisiones de diseño de plataforma y las específica
 **Pendientes del desarrollo, sin decisión tomada:**
 
 - Los cuerpos de las propuestas iniciales (`aplicacion/semilla/textos.ts`) esperan revisión del responsable y una pasada única por el revisor de lenguaje.
-- La sección 3 de los T&C dice "Tu pseudónimo y tu frase secreta son tu credencial", contra la regla del glosario para los textos que ve el ciudadano.
 
 ## Decisiones de diseño pendientes
 

@@ -44,7 +44,7 @@ export function PaginaTerminos({ contexto }: { contexto: ContextoDeVista }) {
 
         <h2>3. Tu identidad anónima y tu frase secreta</h2>
         <ul>
-          <li>Tu pseudónimo y tu frase secreta son tu credencial. Quien los conozca puede participar en tu nombre.</li>
+          <li>Tu identidad anónima y tu frase secreta son tu credencial. Quien las conozca puede participar en tu nombre.</li>
           <li>
             La frase secreta no se guarda en la plataforma y <strong>no se puede recuperar ni restablecer</strong>{' '}
             por ningún medio.
