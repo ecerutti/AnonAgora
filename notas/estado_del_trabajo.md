@@ -8,9 +8,9 @@ Se mantiene con apoyo de los agentes pero la autoría final es del humano.
 
 Desarrollo de la demo. Las decisiones de diseño de plataforma y las específicas de la demo están cerradas. El código vive en `demo/src/` (ver `demo/src/README.md`). La demo está publicada desde el 2026-12-09 y se construye a la vista: lo que llega a `main` se publica.
 
-**Construido:** los dos servicios (emisor y aplicación destino) con su build, la imagen y el Compose; la base con un esquema por servicio y migraciones; el registro de eventos de P-0020 con purga propia; el layout común con la barra superior, los tres avisos y las fuentes alojadas en el servidor; la carga de los datos iniciales de DI-0003 al arrancar; el listado de propuestas (F-AP-04, sin búsqueda ni filtros) con seis órdenes en pares; el detalle de cada propuesta (F-AP-06) en modo visitante; y los términos y condiciones como página de consulta. Las pantallas están verificadas con hallmark.
+**Construido:** los dos servicios (emisor y aplicación destino), desplegados como servidores separados, cada uno con su imagen, su Compose, su instancia de base y solo sus variables (DI-0005); las migraciones de cada esquema; el registro de eventos de P-0020 con purga propia; el layout común con la barra superior, los tres avisos y las fuentes alojadas en el servidor; la carga de los datos iniciales de DI-0003 al arrancar; el listado de propuestas (F-AP-04, sin búsqueda ni filtros) con seis órdenes en pares; el detalle de cada propuesta (F-AP-06) en modo visitante; y los términos y condiciones como página de consulta. Las pantallas están verificadas con hallmark.
 
-**Próximo:** acercar los dos servicios a dos servidores separados, como en un despliegue real: un usuario de base por servicio con permisos solo sobre su esquema (DI-0002) y una imagen por servicio, para que ninguno lleve el código del otro. Después, el registro y el ingreso (F-CI-01, F-AP-01, F-AP-02 y F-AP-03). Mientras no existan, "Ingresar" y "Registrarme" no llevan a ninguna pantalla.
+**Próximo:** el registro y el ingreso (F-CI-01, F-AP-01, F-AP-02 y F-AP-03). Mientras no existan, "Ingresar" y "Registrarme" no llevan a ninguna pantalla.
 
 **Pendientes del desarrollo, sin decisión tomada:**
 
@@ -25,7 +25,7 @@ No hay decisiones de diseño de plataforma pendientes. El ítem de unicidad de p
 
 1. ~~Alcance funcional del MVP~~ — cerrada en DP-0002.
 2. ~~Stack tecnológico~~ — cerrada en DI-0001.
-3. ~~Persistencia y deployment~~ — cerrada en DI-0002.
+3. ~~Persistencia y deployment~~ — cerrada en DI-0002; DI-0005 despliega los dos servicios como servidores separados.
 4. ~~Datos de prueba o seed inicial~~ — cerrada en DI-0003.
 5. ~~Look and feel, guía visual~~ — cerrada en DP-0003, DI-0004 y `demo/design/guia_visual.md`.
 
@@ -38,6 +38,8 @@ Los recordatorios accionables viven en `notas/recordatorios.md`.
 - `notas/propuesta_guia_de_instalacion.md` — borrador preliminar con ideas sobre qué debería contener una futura guía de instalación y operación para administradores.
 
 ## Últimas decisiones cerradas
+
+- **DI-0005 — Emisor y aplicación destino desplegados como servidores separados.** Al publicar la demo se vio que el entorno entrega todas las variables de un despliegue a todos sus contenedores: con los dos servicios en un solo Compose, cada uno recibía la conexión a la base y las credenciales del otro, en contra de DI-0002. Decisión: cada servicio se despliega por separado, con su imagen (una etapa del `Dockerfile` por servicio), su Compose (`compose.emisor.yml`, `compose.aplicacion.yml`), su instancia de PostgreSQL con sus backups, sus variables y su dominio. Aplica a la demo la recomendación de P-0031 de usar instancias y backups separados, y quita el contador de transacciones común. Se descartaron mantener la base compartida y separar las bases dentro de la misma instancia, que no resolvía la entrega de variables. DI-0002 queda parcialmente supersedido: el esquema por servicio en una base compartida y el usuario restringido a su esquema dejan de hacer falta.
 
 - **Publicación de la demo.** La demo se publicó el 2026-12-09, antes de que exista el registro, con el listado, el detalle y los términos y condiciones; la vigencia de los T&C es esa fecha. Resuelve lo que DI-0002 dejaba abierto sobre cómo accede el ciudadano a cada servicio: el emisor y la aplicación tienen cada uno su propio dominio, porque la demo busca parecerse a un despliegue real. El build de la imagen corre los tests sin base aunque el entorno de build reciba `DATABASE_URL`.
 

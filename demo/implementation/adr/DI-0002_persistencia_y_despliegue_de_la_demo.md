@@ -1,6 +1,6 @@
 # DI-0002 — Persistencia y despliegue de la demo
 
-**Estado:** Activo
+**Estado:** Parcialmente supersedido por DI-0005
 
 ## Contexto
 

@@ -1,0 +1,21 @@
+# La aplicación destino como servidor propio (DI-0005): su imagen, su base y solo sus
+# variables. Corre aparte del emisor, con el que no comparte base ni variables (DI-0002).
+services:
+  aplicacion:
+    build:
+      context: .
+      target: aplicacion
+    environment:
+      PORT: "3000"
+      DATABASE_URL: ${DATABASE_URL:?Falta DATABASE_URL}
+      URL_PUBLICA_EMISOR: ${URL_PUBLICA_EMISOR:-http://localhost:3001}
+      # Carga los datos iniciales al arrancar si la base no tiene propuestas (DI-0003).
+      SEMBRAR_AL_ARRANCAR: "si"
+    expose: ["3000"]
+    healthcheck:
+      test: ["CMD", "node", "dist/salud.js"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped

@@ -12,7 +12,7 @@ El sistema se compone de una **capa de identidad anónima verificada** reutiliza
 |---|---|---|
 | Cualquier modificación del repo | `AGENTS.md` + `notas/estado_del_trabajo.md` | — |
 | Diseño/desarrollo de la **demo** (etapa actual) | `notas/estado_del_trabajo.md`, `notas/recordatorios.md`, `demo/README.md`, DP-0001, DP-0002 | `contexto/sintesis_del_proyecto.md`, `demo/design/capa_de_identidad/simulacion_autenticar.md`, `demo/design/guia_visual.md` (interfaz), notas sueltas en `demo/` |
-| **Código de la demo** (`demo/src/`) | `demo/src/README.md` (estructura, comandos, variables) + DI-0001, DI-0002 + el flujo a construir en `notas/inventario_de_flujos_ui_ux.md` | `demo/design/guia_visual.md` y `demo/design/maqueta/` (pantallas), DI-0003 (datos iniciales), DI-0004 (verificación con hallmark) |
+| **Código de la demo** (`demo/src/`) | `demo/src/README.md` (estructura, comandos, variables) + DI-0001, DI-0002, DI-0005 + el flujo a construir en `notas/inventario_de_flujos_ui_ux.md` | `demo/design/guia_visual.md` y `demo/design/maqueta/` (pantallas), DI-0003 (datos iniciales), DI-0004 (verificación con hallmark) |
 | Crear o modificar un **ADR** | `design/adr/README.md` (convención y criterios) + índice de ADRs de abajo → abrir solo los ADRs relacionados | `design/glosario.md` |
 | **Capa de identidad** / criptografía / AUTENTICAR | Síntesis §3 → P-0013, P-0014, P-0015, P-0025, P-0026, P-0031 + `design/capa_de_identidad/README.md` (contrato) | `identity_model.md`, `docs/autenticar.md` (referencia OIDC completa), `docs/zk_jwt_investigacion.md` (solo para ZK profundo) |
 | **Plataforma participativa** (reglas funcionales) | Síntesis §4 → los ADRs del tema según índice de abajo | `vinculacion_de_propuestas.md`, `docs/propuesta/02` |
@@ -76,9 +76,10 @@ Estados: todos **Activos** salvo donde se indica. La carpeta indica el ámbito; 
 ### Demo (implementación) — `demo/implementation/adr/`
 
 - **DI-0001** — Stack: TypeScript/Node 22, HTML en servidor + JS mínimo (Hono JSX), PostgreSQL + Kysely, `@node-rs/argon2`, esbuild, Vitest.
-- **DI-0002** — Emisor y aplicación como dos servicios (Compose, esquemas separados); logs en archivos del contenedor con purga propia (no en la base: backups de 30 días); sesiones en memoria; secretos por env.
+- **DI-0002** — *(parcialmente supersedido por DI-0005: cada servicio con su instancia de base, no un esquema en una base compartida)* Emisor y aplicación como dos servicios (Compose, esquemas separados); logs en archivos del contenedor con purga propia (no en la base: backups de 30 días); sesiones en memoria; secretos por env.
 - **DI-0003** — Seed: apoyantes ficticios efímeros (clave al azar descartada, sin identidades), fechas relativas a la carga + comando de oleada solo sobre propuestas del seed, carga con las reglas de la app y reloj inyectable, tombstone por retiro real, aviso global de contenido ficticio.
 - **DI-0004** — hallmark (commit `04977e1`) para diseñar y verificar la interfaz, como herramienta del agente y no dependencia de la demo; fuentes e íconos alojados en el servidor de la demo (un CDN solo para recursos no sensibles, con `no-referrer` y SRI, en otros despliegues).
+- **DI-0005** — Emisor y aplicación desplegados como servidores separados: una imagen por servicio (etapas del `Dockerfile`), un Compose por servicio, instancia de PostgreSQL y backups propios, y solo sus variables; reemplaza el esquema por servicio en una base compartida de DI-0002 (el entorno entregaba todas las variables a todos los contenedores; P-0031 recomienda instancias separadas).
 
 ## Índice de documentos no-ADR
 

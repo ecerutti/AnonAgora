@@ -1,6 +1,7 @@
-// Conexión a PostgreSQL (DI-0001, DI-0002). Cada servicio trabaja en su propio esquema:
-// la conexión fija el search_path a ese esquema y nada más, y los tipos de Kysely de cada
-// servicio describen solo sus tablas. Ningún módulo común conoce las tablas de un servicio.
+// Conexión a PostgreSQL (DI-0001, DI-0002, DI-0005). Cada servicio tiene su propia base y
+// trabaja en su propio esquema dentro de ella: la conexión fija el search_path a ese esquema
+// y nada más, y los tipos de Kysely de cada servicio describen solo sus tablas. Ningún
+// módulo común conoce las tablas de un servicio.
 import { Kysely, PostgresDialect } from 'kysely';
 import pg from 'pg';
 

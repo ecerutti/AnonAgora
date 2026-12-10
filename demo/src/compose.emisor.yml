@@ -1,0 +1,19 @@
+# El emisor como servidor propio (DI-0005): su imagen, su base y solo sus variables. Corre
+# aparte de la aplicación destino, con la que no comparte base ni variables (DI-0002).
+services:
+  emisor:
+    build:
+      context: .
+      target: emisor
+    environment:
+      PORT: "3001"
+      DATABASE_URL: ${DATABASE_URL:?Falta DATABASE_URL}
+      URL_PUBLICA_APLICACION: ${URL_PUBLICA_APLICACION:-http://localhost:3000}
+    expose: ["3001"]
+    healthcheck:
+      test: ["CMD", "node", "dist/salud.js"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
