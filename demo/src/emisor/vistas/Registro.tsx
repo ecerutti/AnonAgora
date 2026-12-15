@@ -110,7 +110,7 @@ export function PaginaContinuacion(props: { contexto: ContextoEmisor; pseudonimo
           ingreses.
         </p>
         <p>
-          Falta el último paso, que se hace en la plataforma: elegir tu frase secreta. Tu identidad queda creada recién
+          Falta el último paso: elegir tu frase secreta. Tu identidad queda creada recién
           cuando la elijas.
         </p>
         <p>

@@ -87,7 +87,7 @@ La muestra el emisor cuando el ciudadano acepta su identidad anónima. El botón
 
 Tu identidad anónima es **{pseudonimo}**. Recordala: la vas a necesitar cada vez que ingreses.
 
-Falta el último paso, que se hace en la plataforma: elegir tu frase secreta. Tu identidad queda creada recién cuando la elijas.
+Falta el último paso: elegir tu frase secreta. Tu identidad queda creada recién cuando la elijas.
 
 Tenés {plazo_registro_pendiente} para hacerlo. Si pasa ese tiempo, vas a tener que empezar el registro de nuevo.
 
