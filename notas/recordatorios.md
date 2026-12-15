@@ -9,8 +9,7 @@ Sin recordatorios pendientes en esta sección.
 
 ## Al desarrollar el registro y el ingreso de la demo
 
-- **Cookies acotadas a cada servicio.** En la demo publicada, el emisor y la aplicación tienen dominios propios que comparten el dominio registrable, así que para el navegador son el mismo sitio y `SameSite` no los separa. Las cookies de cada servicio deben quedar acotadas a su propio host (sin atributo `Domain`), para que ninguna viaje al otro servicio.
-
+Sin recordatorios pendientes en esta sección (las cookies de cada servicio quedaron acotadas a su host con el prefijo `__Host-`).
 
 ## Luego de desarrollar la plataforma
 
@@ -19,6 +18,8 @@ Sin recordatorios pendientes en esta sección.
 ## En cualquier momento del proyecto
 
 - **Metadatos de los archivos de log.** Los logs de cada servicio son archivos diarios (DI-0002, P-0020). La fecha de modificación del archivo y el orden de sus líneas revelan cuándo ocurrió cada evento con más precisión que la granularidad que fija P-0020 para su campo de fecha. Conviene evaluarlo en una sesión de modelo de amenazas, junto con el criterio de P-0031 sobre el orden de inserción.
+
+- **Límite de intentos de ingreso.** El ingreso no limita los intentos fallidos. El inventario de flujos (F-AP-02) deja la protección contra fuerza bruta a un límite en la aplicación, sin definir. Hay que decidir cómo limitar sin identificar a nadie: un límite por identidad anónima permitiría bloquear la cuenta ajena, y uno por dirección IP obliga a retenerla, aunque sea en memoria.
 
 - **Formalizar en ADR la decisión de plataforma H-1 tomada en el inventario de flujos.** H-1 (visitantes sin sesión en solo lectura) es una decisión de plataforma con alternativas reales, registrada por ahora solo en `notas/inventario_de_flujos_ui_ux.md`.
 

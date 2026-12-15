@@ -18,8 +18,10 @@ export interface ContextoDeVista {
   debug: boolean;
   /** Dirección pública del emisor, donde empieza el registro (F-CI-01). */
   urlEmisor: string;
-  /** Hay una sesión iniciada. Mientras no exista el ingreso, siempre es falso. */
+  /** Hay una sesión iniciada, con el onboarding completo. */
   sesion: boolean;
+  /** Hay una sesión con el tutorial o los términos pendientes (F-AP-01): la navegación solo ofrece salir. */
+  enOnboarding?: boolean;
 }
 
 interface PropsPagina extends ContextoDeVista {
@@ -42,7 +44,25 @@ function Enlace({ destino, actual, children }: { destino: string; actual: boolea
   );
 }
 
-function Navegacion({ sesion, seccion, urlEmisor }: { sesion: boolean; seccion: Seccion; urlEmisor: string }) {
+const SCRIPT_DE_LA_SESION = '/estaticos/aplicacion/js/sesion.js';
+
+function Navegacion(props: { sesion: boolean; enOnboarding: boolean; seccion: Seccion; urlEmisor: string }) {
+  const { sesion, seccion, urlEmisor } = props;
+  if (props.enOnboarding) {
+    return (
+      <nav aria-label="Principal">
+        <ul>
+          <li>
+            <form action="/salir" method="post">
+              <button type="submit" class="enlace">
+                Salir
+              </button>
+            </form>
+          </li>
+        </ul>
+      </nav>
+    );
+  }
   return (
     <nav aria-label="Principal">
       <ul>
@@ -88,7 +108,8 @@ export function Pagina(props: PropsPagina) {
       descripcion={props.descripcion ?? DESCRIPCION}
       icono="/estaticos/aplicacion/icono.svg"
       hojas={[HOJA_APLICACION]}
-      scripts={props.scripts}
+      // Con sesión, toda pantalla controla la expiración por inactividad (P-0027).
+      scripts={[...(props.sesion || props.enOnboarding ? [SCRIPT_DE_LA_SESION] : []), ...(props.scripts ?? [])]}
       simbolos={props.senales ? <SimbolosDeSenales /> : undefined}
       avisos={<Avisos debug={props.debug} sobreLaDemostracion={SOBRE_LA_DEMOSTRACION} />}
       barra={
@@ -96,7 +117,14 @@ export function Pagina(props: PropsPagina) {
           nombre="Participación ciudadana"
           descriptor="con identidad anónima"
           inicio="/"
-          navegacion={<Navegacion sesion={props.sesion} seccion={props.seccion} urlEmisor={props.urlEmisor} />}
+          navegacion={
+            <Navegacion
+              sesion={props.sesion}
+              enOnboarding={props.enOnboarding ?? false}
+              seccion={props.seccion}
+              urlEmisor={props.urlEmisor}
+            />
+          }
         />
       }
       pie={

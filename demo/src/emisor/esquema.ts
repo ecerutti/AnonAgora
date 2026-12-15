@@ -1,6 +1,4 @@
 // Tablas del esquema del emisor. El emisor no conoce ninguna tabla de la aplicación destino.
-import type { ColumnType } from 'kysely';
-
 export const ESQUEMA_EMISOR = 'emisor';
 
 /**
@@ -9,7 +7,8 @@ export const ESQUEMA_EMISOR = 'emisor';
  */
 export interface TablaEmisiones {
   anon_seed: Buffer;
-  fecha_emision: ColumnType<string, string, never>;
+  /** Día, como `AAAA-MM-DD`. Una renovación reemplaza la fecha de la fila (P-0031). */
+  fecha_emision: string;
 }
 
 export interface TablasEmisor {

@@ -1,8 +1,10 @@
 # Una imagen por servicio (DI-0005): `--target emisor` o `--target aplicacion`. Cada imagen
 # lleva solo el código compilado de su servicio y los estáticos que sirve. El build verifica
 # tipos y corre los tests que no necesitan base: vacía DATABASE_URL para omitir los que la
-# usan aunque el entorno de build la reciba.
+# usan aunque el entorno de build la reciba. Los tests del canal del protocolo (DI-0006)
+# generan sus certificados con openssl, que solo se instala en esta etapa.
 FROM node:22-bookworm-slim AS build
+RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-fund --no-audit
@@ -25,10 +27,12 @@ USER node
 
 FROM ejecucion AS emisor
 COPY --from=build /app/dist/emisor.js /app/dist/emisor.js.map ./dist/
+COPY --from=build /app/dist/comprobar_canal_emisor.js ./dist/comprobar_canal.js
 COPY --from=build /app/dist/estaticos/emisor ./dist/estaticos/emisor
 CMD ["node", "dist/emisor.js"]
 
 FROM ejecucion AS aplicacion
 COPY --from=build /app/dist/aplicacion.js /app/dist/aplicacion.js.map /app/dist/sembrar.js /app/dist/sembrar.js.map ./dist/
+COPY --from=build /app/dist/comprobar_canal_aplicacion.js ./dist/comprobar_canal.js
 COPY --from=build /app/dist/estaticos/aplicacion ./dist/estaticos/aplicacion
 CMD ["node", "dist/aplicacion.js"]

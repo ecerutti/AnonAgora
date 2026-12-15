@@ -114,6 +114,35 @@ button, input, select, textarea { font: inherit; }
 input, select { min-height: var(--control); border: var(--rule-hair) solid var(--color-field); border-radius: var(--radius-control); padding: 0 var(--space-sm); background: var(--color-paper-3); color: var(--color-ink); }
 input:hover, select:hover { border-color: var(--color-ink-2); }
 
+/* Pantallas de un solo paso (registro, onboarding, ingreso): una columna angosta */
+.paso { max-width: 44rem; margin: 0 auto; padding: var(--space-xl) var(--space-lg); }
+.paso > * + * { margin-top: var(--space-md); }
+.pasos, .puntos { margin-bottom: 0; padding-left: var(--space-lg); max-width: 65ch; }
+.pasos li + li, .puntos li + li { margin-top: var(--space-xs); }
+.identidad { font-size: var(--text-2xl); font-weight: 700; line-height: 1.2; padding: var(--space-md) var(--space-lg); background: var(--color-accent-soft); border: var(--rule-hair) solid var(--color-accent-edge); border-radius: var(--radius-card); overflow-wrap: anywhere; }
+.nota { padding: var(--space-sm) var(--space-md); background: var(--color-accent-soft); border-radius: var(--radius-control); }
+.paso-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); margin-top: var(--space-lg); }
+.paso-acciones form { margin: 0; }
+.paso-acciones .boton { min-height: 44px; }
+.paso-acciones a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Campos */
+.campos { margin-top: var(--space-lg); }
+.campo { display: grid; gap: var(--space-2xs); max-width: 24rem; }
+.campo label { font-weight: 600; }
+.campo input { min-height: 44px; font-family: var(--font-outlier); }
+.campo input[aria-invalid="true"] { border-color: var(--color-error); }
+.campo-error { color: var(--color-error); font-size: var(--text-sm); }
+.campo .bajada { font-size: var(--text-sm); }
+
+.campos > * + * { margin-top: var(--space-md); }
+.campo-con-boton { display: flex; gap: var(--space-xs); }
+.campo-con-boton input { flex: 1; min-width: 0; }
+.campo-con-boton .boton { min-height: 44px; min-width: 5.5rem; }
+.paso h2 { margin-top: var(--space-lg); }
+.enlaces { list-style: none; padding: 0; margin-bottom: 0; display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); }
+.enlaces a { display: inline-flex; align-items: center; min-height: 44px; }
+
 /* Textos explicativos (popover nativo) */
 .info { width: 32px; height: 32px; border-radius: 50%; border: var(--rule-hair) solid var(--color-field); background: var(--color-paper-3); color: var(--color-ink-2); font-size: var(--text-sm); font-weight: 700; cursor: pointer; vertical-align: middle; padding: 0; margin-left: var(--space-2xs); }
 .info:hover { background: var(--color-paper); color: var(--color-ink); }

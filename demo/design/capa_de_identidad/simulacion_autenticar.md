@@ -44,6 +44,32 @@ El diseño visual de cada pantalla simulada debe reproducir la apariencia de la 
 
 El único dato que ingresa al flujo simulado es el CUIL ficticio. El emisor lo usa exactamente como en producción: deriva el `anon_seed` con el salt del sistema, descarta el CUIL y persiste solo `{anon_seed, fecha_emision}` (P-0015). Ningún otro dato se solicita ni se almacena.
 
+## Textos de las pantallas simuladas
+
+Las dos pantallas llevan el banner de simulación.
+
+### Selector de organismo — Verificá tu identidad
+
+Elegí con qué organismo querés verificar que sos una persona real.
+
+**Opciones:** "Ingresar con ANSES" e "Ingresar con ARCA", cada una con el logo del organismo.
+
+En el sistema real, este paso lo hace AUTENTICAR, la plataforma de autenticación del Estado. El emisor recibe solo tu número de CUIT o CUIL.
+
+### Pantalla de ingreso del organismo
+
+Muestra el logo del organismo y el nombre de su servicio: "mi ANSES" o "Clave Fiscal".
+
+**Campo:** "CUIL" en ANSES y "CUIT/CUIL" en ARCA, con el CUIL ficticio precargado y esta ayuda: "Es un CUIL ficticio, generado al azar. Podés reemplazarlo por otro ficticio que ya hayas usado. No hay campo de clave: en esta demostración no se ingresa ninguna."
+
+**Botón:** "Ingresar" en ANSES y "Siguiente" en ARCA.
+
+**Enlace:** "Elegir otro organismo".
+
+**Si el CUIL no es ficticio:** "En esta demostración solo se aceptan CUIL ficticios: 11 dígitos que empiezan con 99."
+
+Los logos son los que publica Wikimedia Commons como de dominio público (`ANSES logo20.svg` y `ARCA logo.png`) y se sirven desde el propio emisor (DI-0004). Las pantallas usan la estética de la demo con el logo de cada organismo; no copian el diseño completo de los sitios reales.
+
 ## Referencias
 
 - P-0013 — Integración con AUTENTICAR como proveedor de verificación de identidad

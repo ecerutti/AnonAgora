@@ -11,6 +11,8 @@ interface PropsListado {
   orden: Orden;
   /** null cuando no se pudieron cargar las propuestas. */
   listado: Listado | null;
+  /** Pseudónimo para el mensaje de bienvenida, que se muestra una sola vez (P-0028). */
+  bienvenida?: string | undefined;
 }
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
@@ -189,7 +191,7 @@ function Resultados({ orden, listado, contexto }: { orden: Orden; listado: Lista
   );
 }
 
-export function PaginaListado({ contexto, orden, listado }: PropsListado) {
+export function PaginaListado({ contexto, orden, listado, bienvenida }: PropsListado) {
   return (
     <Pagina
       {...contexto}
@@ -198,6 +200,16 @@ export function PaginaListado({ contexto, orden, listado }: PropsListado) {
       senales
       scripts={['/estaticos/aplicacion/js/orden.js']}
     >
+      {bienvenida !== undefined ? (
+        <div class="bienvenida" role="status">
+          <p>
+            Ingresaste como <strong>{bienvenida}</strong>. Solo vos ves tu identidad anónima.
+          </p>
+          <a class="boton" href="/">
+            Cerrar
+          </a>
+        </div>
+      ) : null}
       <div class="encabezado-pagina">
         <h1>Propuestas</h1>
         <p class="bajada" aria-live="polite">

@@ -15,7 +15,11 @@ cpSync('aplicacion/estaticos', 'dist/estaticos/aplicacion', { recursive: true })
 
 // JavaScript del navegador: mínimo y servido desde el propio servidor (DI-0001, DI-0004).
 await build({
-  entryPoints: { orden: 'aplicacion/cliente/orden.ts' },
+  entryPoints: {
+    orden: 'aplicacion/cliente/orden.ts',
+    frase: 'aplicacion/cliente/frase.ts',
+    sesion: 'aplicacion/cliente/sesion.ts',
+  },
   outdir: 'dist/estaticos/aplicacion/js',
   bundle: true,
   platform: 'browser',
@@ -42,6 +46,8 @@ await build({
     emisor: 'emisor/principal.ts',
     aplicacion: 'aplicacion/principal.ts',
     sembrar: 'aplicacion/comandos/sembrar.ts',
+    comprobar_canal_emisor: 'emisor/comandos/comprobar_canal.ts',
+    comprobar_canal_aplicacion: 'aplicacion/comandos/comprobar_canal.ts',
     salud: 'comun/salud.ts',
   },
   outdir: 'dist',

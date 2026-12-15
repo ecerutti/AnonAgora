@@ -1,6 +1,6 @@
 # Textos para el ciudadano
 
-Este documento especifica los textos que la aplicación de participación ciudadana muestra al ciudadano en el registro (F-CI-01 y F-AP-01), en el onboarding (tutorial y términos y condiciones, `notas/inventario_de_flujos_ui_ux.md`, F-AP-01 y H-2) y en las propuestas retiradas (catálogo de causales, P-0023). Son textos de plataforma: valen para cualquier despliegue.
+Este documento especifica los textos que la aplicación de participación ciudadana muestra al ciudadano en el registro (F-CI-01 y F-AP-01), en el onboarding (tutorial y términos y condiciones, `notas/inventario_de_flujos_ui_ux.md`, F-AP-01 y H-2), en el ingreso y el cierre de sesión (F-AP-02 y F-AP-03) y en las propuestas retiradas (catálogo de causales, P-0023). Son textos de plataforma: valen para cualquier despliegue.
 
 ## Convenciones
 
@@ -25,13 +25,18 @@ Este documento especifica los textos que la aplicación de participación ciudad
 | `{catalogo_de_causales}` | Lista de causales de retiro vigentes, con su texto corto | P-0023 |
 | `{tc_version}`, `{tc_vigencia}` | Número y fecha de vigencia de los T&C | F-AP-01 |
 | `{frase_min_palabras}`, `{frase_min_caracteres}` | Mínimos de la frase secreta (default 4 palabras y 20 caracteres) | P-0008 |
+| `{plazo_registro_pendiente}` | Tiempo para elegir la frase secreta después de aceptar la identidad (default 30 minutos) | P-0026 |
+| `{vencimiento_emision_pendiente}` | Tiempo máximo que el emisor espera a que se complete un registro ya entregado a la plataforma (default 60 minutos) | P-0026, P-0032 |
 | `{pseudonimo}` | El pseudónimo generado para el ciudadano (no es un parámetro del despliegue) | P-0002, P-0003 |
+| `{fecha_fin_cooldown}` | Día a partir del cual el ciudadano puede obtener otra identidad (no es un parámetro del despliegue: el emisor lo calcula) | P-0015, P-0031 |
 
 Si `{cupo_anual}` es 0 (sin límite), se omiten las frases que mencionan el límite.
 
 ## Registro
 
 Tres pantallas del registro explican la identidad anónima en el momento en que el ciudadano la necesita. Las dos primeras las muestra el emisor de identidades (F-CI-01, pasos 1 y 8) y la tercera, la aplicación (F-AP-01, paso 2). El tutorial vuelve sobre estos temas solo como repaso.
+
+El emisor muestra además tres pantallas que no explican nada nuevo: el paso que lleva a la plataforma después de aceptar la identidad (F-CI-01, paso 9), el aviso a quien ya tiene una identidad y el aviso a quien ya tiene un registro en curso (F-CI-01, paso 6).
 
 ### Inicio del registro — Cómo vas a participar
 
@@ -64,12 +69,60 @@ Tu frase secreta es como una contraseña, pero más larga y más fácil de recor
 - **Elegí una frase que puedas recordar sin anotarla.** Si la anotás, quien encuentre la nota puede usar tu identidad.
 - Intentá no usar frases conocidas, como refranes, letras de canciones o citas, ni datos tuyos que otras personas que te conozcan puedan adivinar.
 - No uses una frase que ya uses en otros sitios.
+- Si tu navegador ofrece guardar tu identidad anónima o tu frase secreta, no aceptes: cualquiera que use este dispositivo podría ingresar con ellas.
 
 **Campos:** "Frase secreta" y "Repetí tu frase secreta". Cada campo tiene un botón **Mostrar** / **Ocultar** para ver lo que escribiste.
 
 **Si las dos no coinciden:** "Las frases no coinciden. Revisalas con el botón Mostrar."
 
 **Si la perdés, no hay forma de recuperarla.** Nadie puede restablecerla. Vas a poder obtener una identidad nueva recién {cooldown} después de haber obtenido esta, y no vas a poder volver a usar esta.
+
+Arriba del título, la pantalla muestra la identidad anónima recién aceptada, para que el ciudadano la tenga a la vista mientras elige la frase (P-0028): "Tu identidad anónima: **{pseudonimo}**".
+
+**Si la frase no alcanza los mínimos:** "Tu frase tiene que tener al menos {frase_min_palabras} palabras." o "Tu frase tiene que tener al menos {frase_min_caracteres} caracteres.", según cuál falte.
+
+### Continuación — Falta elegir tu frase secreta
+
+La muestra el emisor cuando el ciudadano acepta su identidad anónima. El botón lo lleva a la plataforma (P-0026).
+
+Tu identidad anónima es **{pseudonimo}**. Recordala: la vas a necesitar cada vez que ingreses.
+
+Falta el último paso, que se hace en la plataforma: elegir tu frase secreta. Tu identidad queda creada recién cuando la elijas.
+
+Tenés {plazo_registro_pendiente} para hacerlo. Si pasa ese tiempo, vas a tener que empezar el registro de nuevo.
+
+**Botón:** Continuar
+
+### Identidad ya emitida — Ya tenés una identidad anónima
+
+La muestra el emisor, después de la verificación, a quien obtuvo una identidad hace menos de {cooldown} (resolución de H-5). No es un error.
+
+Con tu verificación ya se creó una identidad anónima. Vas a poder obtener otra a partir del **{fecha_fin_cooldown}**.
+
+- Si conservás tu identidad anónima y tu frase secreta, ingresá con ellas.
+- Si las perdiste, no hay forma de recuperarlas. El sistema no guarda qué identidad anónima corresponde a cada persona, así que no puede mostrártela ni restablecerla.
+
+**Enlace:** Ir a ingresar
+
+### Registro en curso — Ya tenés un registro en curso
+
+La muestra el emisor, después de la verificación, a quien ya aceptó una identidad anónima en otro registro y todavía no eligió su frase secreta (P-0032). No es un error.
+
+Con tu verificación ya se empezó otro registro, que está esperando que elijas tu frase secreta. Volvé a la pestaña o al dispositivo donde lo empezaste y completalo ahí.
+
+Si ya no podés volver a ese registro, esperá a que venza: tarda {vencimiento_emision_pendiente} como máximo. Después vas a poder empezar de nuevo.
+
+**Enlace:** Volver al inicio
+
+### Mensajes del registro
+
+| Momento | Texto |
+|---|---|
+| Otra emisión tomó la identidad propuesta mientras el ciudadano decidía (P-0025) | Otra persona recibió esa identidad anónima mientras decidías. Te proponemos esta otra. |
+| No se pudo reservar o entregar la identidad (P-0022, Decisión 3) | No pudimos registrar tu identidad anónima. Probá de nuevo en unos minutos. No se creó ninguna identidad, así que podés volver a empezar cuando quieras. |
+| El registro venció antes de completarse (P-0025, P-0026) | Pasó demasiado tiempo y el registro venció. No se creó ninguna identidad. Podés empezar de nuevo. |
+| El ciudadano intenta seguir un registro después de haber empezado otro (P-0032) | Este registro quedó sin efecto porque empezaste otro después. Seguí en el más reciente, o empezá de nuevo. |
+| El navegador no tiene JavaScript, en la frase secreta y en el ingreso (P-0009) | Para registrarte o ingresar necesitás activar JavaScript en tu navegador. Tu frase secreta se transforma en tu dispositivo antes de enviarse, y así la plataforma nunca la recibe. |
 
 ## Tutorial
 
@@ -218,6 +271,65 @@ Si estos términos cambian, la próxima vez que ingreses te vamos a mostrar el t
 | Rechazo de los T&C | Para participar es necesario aceptar los términos y condiciones. Tu identidad anónima ya está creada: cuando quieras, volvé a ingresar con tu identidad anónima y tu frase secreta y te los vamos a mostrar de nuevo. |
 | Encabezado ante una versión nueva | Actualizamos los términos y condiciones. Para seguir participando, leelos y aceptalos. |
 
+## Ingreso
+
+Textos de la pantalla de ingreso (F-AP-02), de la bienvenida y de "Mi identidad" (P-0028) y del cierre de sesión (F-AP-03, P-0027).
+
+### Pantalla de ingreso — Ingresar
+
+Ingresá con tu identidad anónima y tu frase secreta.
+
+**Campos:** "Identidad anónima", con la ayuda "Por ejemplo, Lobo Azul 714. Podés escribirla sin mayúsculas, sin acentos y sin espacios.", y "Frase secreta", con un botón **Mostrar** / **Ocultar**. Ningún campo viene cargado (P-0005).
+
+**Debajo de los campos:** "Si tu navegador ofrece guardar tu identidad anónima o tu frase secreta, no aceptes: cualquiera que use este dispositivo podría ingresar con ellas." Los navegadores ofrecen guardar lo que se escribe en un campo de contraseña, y la plataforma no puede impedirlo sin exponer la frase de otras formas (por ejemplo, ante un lector de pantalla).
+
+**Botón:** Ingresar
+
+**Enlaces:** "¿Olvidaste tus credenciales?" y "Todavía no tengo una identidad anónima", que lleva al registro.
+
+**Si la identidad o la frase no son correctas:** "La identidad anónima o la frase secreta no son correctas. Revisalas y probá de nuevo." El mensaje es el mismo cuando la identidad no existe y cuando la frase no coincide (P-0020).
+
+### Credenciales olvidadas — Si olvidaste tu identidad anónima o tu frase secreta
+
+Pantalla informativa a la que lleva "¿Olvidaste tus credenciales?" (resolución de H-4). No tiene formularios.
+
+No hay forma de recuperarlas. La plataforma no guarda tu frase secreta ni qué identidad anónima corresponde a cada persona, así que nadie puede restablecerlas ni decirte cuáles son.
+
+Antes de darlas por perdidas, tené en cuenta:
+
+- **La identidad anónima** se forma con un animal, un color o una cualidad y un número, como "Lobo Azul 714". No importan las mayúsculas, los acentos ni los espacios.
+- **La frase secreta** tampoco distingue mayúsculas, acentos ni signos de puntuación. Sí importan las palabras y su orden.
+
+Si no las recordás:
+
+- Vas a poder obtener una identidad nueva cuando pasen {cooldown} desde que obtuviste la anterior. Al verificar tu identidad, el registro te indica la fecha.
+- La identidad anterior no se anula: sus propuestas y sus apoyos se mantienen, pero no vas a poder volver a usarla.
+
+**Enlaces:** "Volver a ingresar" y "Obtener una identidad nueva", que lleva al registro.
+
+### Bienvenida
+
+La muestra el listado de propuestas una sola vez, al ingresar y al terminar el registro (P-0028). Desaparece al cerrarla o al pasar a otra pantalla.
+
+Ingresaste como **{pseudonimo}**. Solo vos ves tu identidad anónima.
+
+**Botón:** Cerrar
+
+### Mi identidad
+
+Pantalla donde el ciudadano consulta su identidad anónima cuando quiere (P-0028). La identidad aparece recién al pedirla.
+
+Tu identidad anónima no queda a la vista mientras usás la plataforma, porque es la mitad de lo que te permite ingresar.
+
+**Botón:** Mostrar mi identidad anónima / Ocultar
+
+### Cierre de sesión
+
+| Momento | Texto |
+|---|---|
+| La sesión se cerró por inactividad (P-0027). Se muestra en la pantalla de ingreso, sin mencionar la identidad. | La sesión se cerró por inactividad. Para seguir, volvé a ingresar. |
+| El ciudadano eligió salir | Sin mensaje. |
+
 ## Catálogo de causales de retiro por defecto
 
 P-0023 define dos causales por defecto. El título del aviso que reemplaza a la propuesta se arma como "Propuesta removida por" seguido del texto corto. El texto largo es el cuerpo del aviso. La fecha que muestra la propuesta retirada pasa a ser la del retiro.
@@ -254,10 +366,12 @@ P-0023 define dos causales por defecto. El título del aviso que reemplaza a la 
 - P-0020 — Política de logs y retención de metadatos
 - P-0022 — Comportamiento ante fallos de servicios externos y componentes críticos
 - P-0023 — Moderación de contenido y retiro de propuestas
+- P-0025 — Unicidad y desambiguación de pseudónimos
+- P-0026 — Contrato de entrega entre emisor y aplicación destino
 - P-0027 — Actividad y expiración de la sesión
 - P-0028 — Visibilidad del pseudónimo durante la sesión
 - P-0029 — Registro de apoyos desvinculado de la identidad y señales temporales del ranking
 - P-0030 — Registro del cupo desvinculado de la identidad y clave del ciudadano envuelta
 - P-0031 — Registro del emisor guardado en lotes mezclados
 - `design/aplicaciones/participacion_ciudadana/vinculacion_de_propuestas.md` — Vinculación entre propuestas
-- `notas/inventario_de_flujos_ui_ux.md` — F-AP-01 (onboarding) y H-2
+- `notas/inventario_de_flujos_ui_ux.md` — F-CI-01, F-AP-01 (onboarding), F-AP-02, F-AP-03, H-2, H-4 y H-5

@@ -1,6 +1,6 @@
 // Términos y condiciones (`textos_para_el_ciudadano.md`) con los valores y bloques de la demo
-// (`textos_de_la_demo.md`). Esta es la versión pública, de consulta; la aceptación forma
-// parte del onboarding (F-AP-01) y se agrega con ese flujo.
+// (`textos_de_la_demo.md`). La misma pantalla sirve para la consulta pública y para la
+// aceptación del onboarding (F-AP-01, paso 6), que agrega los botones al final.
 import { TEXTOS_DEL_DESPLIEGUE as T } from '../textos_del_despliegue';
 import { Pagina, type ContextoDeVista } from './Pagina';
 
@@ -11,7 +11,12 @@ function fechaLarga(iso: string): string {
   );
 }
 
-export function PaginaTerminos({ contexto }: { contexto: ContextoDeVista }) {
+export interface AceptacionDeTerminos {
+  /** El ciudadano ya había aceptado una versión anterior. */
+  versionNueva: boolean;
+}
+
+export function PaginaTerminos({ contexto, aceptacion }: { contexto: ContextoDeVista; aceptacion?: AceptacionDeTerminos }) {
   return (
     <Pagina {...contexto} titulo="Términos y condiciones" seccion={null}>
       <article class="panel legal" aria-labelledby="t-tyc">
@@ -19,6 +24,11 @@ export function PaginaTerminos({ contexto }: { contexto: ContextoDeVista }) {
         <p class="bajada">
           Versión {T.tcVersion}, vigente desde el {fechaLarga(T.tcVigencia)}.
         </p>
+        {aceptacion?.versionNueva ? (
+          <p class="nota" role="status">
+            Actualizamos los términos y condiciones. Para seguir participando, leelos y aceptalos.
+          </p>
+        ) : null}
 
         <div class="recuadro" role="note">
           <p>
@@ -222,6 +232,16 @@ export function PaginaTerminos({ contexto }: { contexto: ContextoDeVista }) {
           </li>
           <li>La demo se ofrece como está, sin garantías de disponibilidad ni de funcionamiento.</li>
         </ul>
+        {aceptacion ? (
+          <form class="paso-acciones" action="/terminos/aceptar" method="post">
+            <button type="submit" class="boton boton-primario" name="decision" value="acepto">
+              Acepto
+            </button>
+            <button type="submit" class="boton" name="decision" value="no_acepto">
+              No acepto
+            </button>
+          </form>
+        ) : null}
       </article>
     </Pagina>
   );

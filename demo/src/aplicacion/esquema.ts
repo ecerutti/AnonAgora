@@ -1,5 +1,5 @@
 // Tablas del esquema de la aplicación destino. La aplicación no conoce ninguna tabla del
-// emisor. El registro del ciudadano y el del cupo (P-0030) llegan con sus flujos.
+// emisor. El registro del cupo (P-0030) llega con su flujo.
 
 export const ESQUEMA_APLICACION = 'participacion';
 
@@ -26,9 +26,52 @@ export interface TablaApoyos {
   hora: Date;
 }
 
+/**
+ * Reserva de un pseudónimo (P-0025) o registro pendiente de un ciudadano (P-0026). La fila
+ * toma el pseudónimo, en su forma normalizada, hasta que vence. Es una reserva mientras
+ * `anon_id` es nulo; la entrega del emisor la convierte en registro pendiente. El
+ * identificador del flujo de emisión solo se guarda acá, nunca en el registro del ciudadano.
+ */
+export interface TablaReservas {
+  pseudonimo_normalizado: string;
+  /** El pseudónimo como lo ve el ciudadano. */
+  pseudonimo: string;
+  id_flujo: string;
+  /** Fin de la reserva o del plazo del registro pendiente. */
+  vence: Date;
+  anon_id: Buffer | null;
+  /** SHA-256 del ticket de un solo uso; nulo en una reserva y cuando el ticket ya se canjeó. */
+  ticket: Buffer | null;
+}
+
+/**
+ * Registro del ciudadano (P-0029, P-0030, P-0031): sin fecha de alta ni ninguna otra marca de
+ * tiempo. Solo lo escriben el alta, los hitos del onboarding, una nueva aceptación de los
+ * términos y el re-hasheo. Ninguna transacción de propuestas, vínculos, apoyos o cupo lo
+ * escribe ni lo bloquea.
+ */
+export interface TablaCiudadanos {
+  pseudonimo_normalizado: string;
+  pseudonimo: string;
+  anon_id: Buffer;
+  /** Primeros 32 bytes del Argon2id de la frase (P-0029). */
+  verificador: Buffer;
+  salt: Buffer;
+  argon2_memoria_kib: number;
+  argon2_iteraciones: number;
+  argon2_paralelismo: number;
+  /** Clave del ciudadano cifrada con la clave de envoltura (P-0030). */
+  clave_envuelta: Buffer;
+  tutorial_completado: boolean;
+  /** Versión de los términos y condiciones que aceptó, o null si todavía no aceptó ninguna. */
+  tc_version_aceptada: string | null;
+}
+
 export interface TablasAplicacion {
   propuestas: TablaPropuestas;
   vinculos: TablaVinculos;
   apoyos: TablaApoyos;
+  reservas: TablaReservas;
+  ciudadanos: TablaCiudadanos;
 }
 

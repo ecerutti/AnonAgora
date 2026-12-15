@@ -45,9 +45,11 @@ La mecánica de la entrega está definida en P-0026:
 
 Entre la entrega y la confirmación, el emisor conserva `{anon_seed, identificador del flujo}` **solo en memoria**: ambos nunca coexisten en almacenamiento persistente del emisor. Después de la confirmación, el `anon_seed` sigue en memoria, en el lote abierto, hasta que el lote se guarda: en una única transacción, en orden aleatorio y con una fecha común. El emisor evalúa el lote una vez por día y lo guarda si reúne el tamaño mínimo (default 10 emisiones) o si venció su plazo máximo (default 7 días); también lo guarda en todo apagado ordenado (P-0031). Todas las operaciones del protocolo de emisión se autentican mutuamente con mTLS.
 
+El emisor admite **un solo flujo de emisión en curso por ciudadano** (P-0032), y lo controla con un registro que también vive solo en memoria. Si la misma persona inicia otro flujo, el nuevo reemplaza al anterior mientras este no haya sido entregado; después de la entrega, el nuevo se rechaza hasta que el anterior se confirme o venza. Así, una persona no puede obtener dos identidades iniciando dos registros en paralelo.
+
 ### Qué garantiza la capa
 
-- **Una identidad anónima activa por ciudadano real, por aplicación destino**, sujeta al cool-down configurable (default 6 meses) entre emisiones sucesivas (P-0015 Decisión 1).
+- **Una identidad anónima activa por ciudadano real, por aplicación destino**, sujeta al cool-down configurable (default 6 meses) entre emisiones sucesivas (P-0015 Decisión 1). La garantía cubre también las emisiones iniciadas en paralelo por una misma persona (P-0032).
 - **Auditoría criptográfica autónoma**: cualquier auditor externo puede verificar, con información pública, que cada `anon_id` emitido proviene de un ciudadano real verificado por el verificador externo, sin necesidad de cruzar datos con el emisor (P-0014).
 - **Separación criptográfica entre `anon_seed` y `anon_id`**: el `anon_id` se deriva con un nonce aleatorio que se descarta inmediatamente, lo que hace que el vínculo entre ambos identificadores no pueda reconstruirse aunque se acceda al estado del emisor (P-0015 Decisión 3).
 - **El emisor no almacena `anon_ids` ni asociaciones con ciudadanos**: solo retiene la tupla mínima `{anon_seed, fecha_emision}`, con la fecha a granularidad de día (P-0015 Decisión 2). La fecha es el día en que se abrió el lote en que se guardó la emisión (P-0031).
@@ -67,6 +69,10 @@ Entre la entrega y la confirmación, el emisor conserva `{anon_seed, identificad
 - La aplicación destino **no puede solicitar al emisor la invalidación o revocación de un `anon_id`** porque el emisor no almacena `anon_ids`. Cualquier mecanismo de ciclo de vida posterior a la emisión es responsabilidad de la aplicación destino (decisión que toma cada aplicación; en participación ciudadana, ver P-0016).
 - La aplicación destino **debe verificar la prueba ZK** al recibirla y usar el JWKS histórico para validarla.
 - La aplicación destino **no debe conservar el identificador del flujo de emisión** en el registro definitivo del ciudadano (P-0026).
+
+### Qué exige la capa a cada despliegue
+
+- **Un salt del sistema propio.** Cada despliegue tiene su capa de identidad y su aplicación destino, y una persona que participa en dos aplicaciones obtiene dos identidades anónimas independientes (P-0021). Esa independencia depende de que cada emisor derive el `anon_seed` con un salt distinto, generado al azar para ese despliegue. Si dos emisores compartieran el salt, la misma persona tendría el mismo `anon_seed` en los dos, y quien reuniera las bases de ambos emisores sabría que está registrada en las dos aplicaciones y desde qué fecha. El salt no se copia de otro despliegue ni de un ejemplo, y no se cambia una vez en operación: cambiarlo haría que el emisor dejara de reconocer a quienes ya obtuvieron una identidad, y el cool-down dejaría de aplicarse.
 
 ## Documentos relacionados
 

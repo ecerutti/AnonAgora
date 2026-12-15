@@ -20,7 +20,22 @@ export function crearRegistroAplicacion(directorio: string, retencionDias: numbe
     retencionDias,
     reloj,
     eventos: EVENTOS_APLICACION,
-    // P-0020, P-0029 y P-0030: ni el anon_seed, ni el anon_id, ni el pseudónimo.
-    prohibidos: ['anon_seed', 'anon_id', 'pseudonimo'],
+    // P-0020, P-0029 y P-0030: ni el anon_seed, ni el anon_id, ni el pseudónimo, ni la frase o
+    // sus derivados, ni las claves del ciudadano o las etiquetas. P-0025 y P-0026: tampoco el
+    // identificador del flujo de emisión ni el ticket.
+    prohibidos: [
+      'anon_seed',
+      'anon_id',
+      'pseudonimo',
+      'verificador',
+      'clave_del_ciudadano',
+      'clave_envuelta',
+      'clave_de_envoltura',
+      'clave_de_apoyos',
+      'clave_de_cupo',
+      'etiqueta',
+      'id_flujo',
+      'ticket',
+    ],
   });
 }

@@ -8,6 +8,37 @@ import { migrar } from './migraciones';
 
 export const hayBaseDePrueba = Boolean(process.env.DATABASE_URL);
 
+/**
+ * Los archivos de prueba corren en paralelo contra la misma base. Al migrar, Kysely recorre
+ * el catálogo de todos los esquemas, y esa consulta falla si otra prueba borra el suyo en ese
+ * momento. Por eso las migraciones y los borrados de esquemas de prueba se hacen de a uno,
+ * con un candado de PostgreSQL que dura lo que la transacción que lo toma.
+ */
+function deAUno<Tablas>(base: Kysely<Tablas>, tarea: () => Promise<void>): Promise<void> {
+  return base.transaction().execute(async (transaccion) => {
+    await sql`select pg_advisory_xact_lock(742600100)`.execute(transaccion);
+    await tarea();
+  });
+}
+
+/**
+ * Devuelve la misma base con un interruptor que hace fallar todas sus consultas, para probar
+ * qué pasa cuando la base no responde sin tocar las tablas.
+ */
+export function conFallaSimulada<Tablas>(base: Kysely<Tablas>): { base: Kysely<Tablas>; falla: { activa: boolean } } {
+  const falla = { activa: false };
+  return {
+    falla,
+    base: base.withPlugin({
+      transformQuery(argumentos) {
+        if (falla.activa) throw new Error('Falla simulada de la base');
+        return argumentos.node;
+      },
+      transformResult: async (argumentos) => argumentos.result,
+    }),
+  };
+}
+
 export async function conBaseDePrueba<Tablas>(
   migraciones: Record<string, Migration>,
   prueba: (base: Kysely<Tablas>) => Promise<void>,
@@ -15,10 +46,10 @@ export async function conBaseDePrueba<Tablas>(
   const esquema = `prueba_${randomBytes(4).toString('hex').replace(/\d/g, (d) => 'abcdefghij'[Number(d)]!)}`;
   const base = crearBase<Tablas>(process.env.DATABASE_URL!, esquema);
   try {
-    await migrar(base, esquema, migraciones);
+    await deAUno(base, () => migrar(base, esquema, migraciones));
     await prueba(base);
   } finally {
-    await sql`drop schema if exists ${sql.id(esquema)} cascade`.execute(base);
+    await deAUno(base, async () => void (await sql`drop schema if exists ${sql.id(esquema)} cascade`.execute(base)));
     await base.destroy();
   }
 }

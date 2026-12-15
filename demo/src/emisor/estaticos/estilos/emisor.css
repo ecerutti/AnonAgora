@@ -9,3 +9,10 @@
   --color-accent-soft: oklch(92.5% 0.014 250);
   --color-accent-edge: oklch(80% 0.02 250);
 }
+
+/* Simulación de la verificación (simulacion_autenticar.md) */
+.proveedores { list-style: none; margin-bottom: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-md); }
+.proveedor { display: grid; gap: var(--space-sm); justify-items: start; align-content: space-between; height: 100%; min-height: 7.5rem; padding: var(--space-lg); border: var(--rule-hair) solid var(--color-field); border-radius: var(--radius-card); background: var(--color-paper-3); color: var(--color-ink); font-weight: 600; text-decoration: none; }
+.proveedor:hover { background: var(--color-paper-2); border-color: var(--color-ink-2); color: var(--color-ink); }
+.proveedor img, .simulada-logo { height: 2rem; width: auto; max-width: 100%; object-fit: contain; }
+.proveedor-arca img, .simulada-arca .simulada-logo { height: 1.5rem; }

@@ -11,6 +11,14 @@ services:
       URL_PUBLICA_EMISOR: ${URL_PUBLICA_EMISOR:-http://localhost:3001}
       # Carga los datos iniciales al arrancar si la base no tiene propuestas (DI-0003).
       SEMBRAR_AL_ARRANCAR: "si"
+      # Canal del protocolo de emisión con el emisor, con mTLS (P-0026, DI-0006). La aplicación
+      # lo atiende en el puerto 3443, que no se publica: solo se alcanza por la red interna y
+      # exige el certificado del emisor.
+      PUERTO_DEL_PROTOCOLO: "3443"
+      URL_INTERNA_EMISOR: ${URL_INTERNA_EMISOR:?Falta URL_INTERNA_EMISOR}
+      CANAL_CLAVE_PRIVADA: ${CANAL_CLAVE_PRIVADA:?Falta CANAL_CLAVE_PRIVADA}
+      CANAL_CERTIFICADO: ${CANAL_CERTIFICADO:?Falta CANAL_CERTIFICADO}
+      CANAL_CERTIFICADOS_EMISOR: ${CANAL_CERTIFICADOS_EMISOR:?Falta CANAL_CERTIFICADOS_EMISOR}
     expose: ["3000"]
     healthcheck:
       test: ["CMD", "node", "dist/salud.js"]

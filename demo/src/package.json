@@ -13,10 +13,13 @@
     "test": "vitest run",
     "emisor": "node dist/emisor.js",
     "aplicacion": "node dist/aplicacion.js",
-    "sembrar": "node dist/sembrar.js"
+    "sembrar": "node dist/sembrar.js",
+    "canal:emisor": "node dist/comprobar_canal_emisor.js",
+    "canal:aplicacion": "node dist/comprobar_canal_aplicacion.js"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
+    "@node-rs/argon2": "^2.2.2",
     "hono": "^5.0.0",
     "kysely": "^0.29.9",
     "markdown-it": "^14.3.3",

@@ -17,6 +17,16 @@
 /* Invitación para visitantes sin sesión (H-1), en lugar del botón de crear */
 .invitacion { max-width: 24rem; font-size: var(--text-sm); color: var(--color-muted); text-align: right; text-wrap: balance; }
 
+/* Mensaje de bienvenida (P-0028): el único lugar donde el pseudónimo aparece sin pedirlo */
+.bienvenida { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm) var(--space-lg); margin-bottom: var(--space-lg); padding: var(--space-md) var(--space-lg); background: var(--color-accent-soft); border-radius: var(--radius-card); }
+.bienvenida strong { font-weight: 700; }
+.bienvenida .boton { min-height: 44px; }
+
+/* Tutorial: las señales del ranking, con su ícono */
+.puntos-senales { list-style: none; padding-left: 0; }
+.puntos-senales li { display: flex; align-items: flex-start; gap: var(--space-xs); }
+.puntos-senales .ico { flex: none; width: 1.5rem; height: 1.5rem; }
+
 /* Resultados */
 .resultados { background: var(--color-paper-3); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
 .barra-resultados { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); }

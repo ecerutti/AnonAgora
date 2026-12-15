@@ -9,6 +9,18 @@ services:
       PORT: "3001"
       DATABASE_URL: ${DATABASE_URL:?Falta DATABASE_URL}
       URL_PUBLICA_APLICACION: ${URL_PUBLICA_APLICACION:-http://localhost:3000}
+      # Salt del sistema, con el que el emisor deriva el identificador de cada persona (P-0015).
+      # Es un secreto y no debe cambiar: con otro salt, el emisor deja de reconocer a quienes
+      # ya tienen una identidad.
+      SALT_DEL_SISTEMA: ${SALT_DEL_SISTEMA:?Falta SALT_DEL_SISTEMA}
+      # Canal del protocolo de emisión con la aplicación destino, con mTLS (P-0026, DI-0006).
+      # El emisor lo atiende en el puerto 3444, que no se publica: solo se alcanza por la red
+      # interna y exige el certificado de la aplicación.
+      PUERTO_DEL_PROTOCOLO: "3444"
+      URL_INTERNA_APLICACION: ${URL_INTERNA_APLICACION:?Falta URL_INTERNA_APLICACION}
+      CANAL_CLAVE_PRIVADA: ${CANAL_CLAVE_PRIVADA:?Falta CANAL_CLAVE_PRIVADA}
+      CANAL_CERTIFICADO: ${CANAL_CERTIFICADO:?Falta CANAL_CERTIFICADO}
+      CANAL_CERTIFICADOS_APLICACION: ${CANAL_CERTIFICADOS_APLICACION:?Falta CANAL_CERTIFICADOS_APLICACION}
     expose: ["3001"]
     healthcheck:
       test: ["CMD", "node", "dist/salud.js"]
@@ -17,3 +29,5 @@ services:
       retries: 3
       start_period: 60s
     restart: unless-stopped
+    # Al detenerse, el emisor guarda el lote abierto de emisiones (P-0031): necesita ese tiempo.
+    stop_grace_period: 30s
