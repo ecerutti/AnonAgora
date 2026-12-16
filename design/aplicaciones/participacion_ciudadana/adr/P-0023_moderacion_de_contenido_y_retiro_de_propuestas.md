@@ -1,6 +1,6 @@
 # P-0023 — Moderación de contenido y retiro de propuestas
 
-**Estado:** Activo
+**Estado:** Parcialmente supersedido por P-0033
 
 ## Contexto
 

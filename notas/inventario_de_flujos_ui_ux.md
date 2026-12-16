@@ -246,7 +246,7 @@ Adicionalmente, el rechazo de T&C en F-AP-01 produce un cierre de sesión que en
 
 **Componente**: aplicación destino.
 
-**ADRs y documentos que lo gobiernan**: P-0010, P-0019, P-0023.
+**ADRs y documentos que lo gobiernan**: P-0010, P-0019, P-0023, P-0033.
 
 **Condición de entrada**
 
@@ -279,12 +279,13 @@ El flujo en sí consiste en una única pantalla persistente con varios elementos
 
 - F-AP-04 es deliberadamente liviano como flujo. La mayor parte del valor del usuario en esta pantalla se realiza al transicionar a otros flujos. El listado en sí es estado, no acción.
 - Los visitantes no autenticados ven este mismo listado en modo solo lectura, sin el menú del ciudadano y con el acceso a creación reemplazado por una invitación a ingresar o registrarse (resolución de H-1).
+- Las propuestas retiradas no aparecen en el listado con ningún orden ni participan del ranking ni de las señales. El listado muestra siempre el total de retiros, que lleva a la vista de retiros: el listado reducido a las retiradas, con su número, su causal y la fecha del retiro (P-0033).
 
 ### F-AP-05 — Búsqueda y filtrado de propuestas
 
 **Componente**: aplicación destino.
 
-**ADRs y documentos que lo gobiernan**: P-0010, P-0019.
+**ADRs y documentos que lo gobiernan**: P-0010, P-0019, P-0033.
 
 **Condición de entrada**
 
@@ -309,14 +310,14 @@ El ciudadano activa un control de búsqueda o un filtro desde F-AP-04, o desde o
 **Notas**
 
 - "Propuestas apoyadas por mí" funciona técnicamente como cualquier otro filtro estructurado, sobre el historial de apoyos del propio ciudadano, que la aplicación reconoce calculando sus etiquetas de apoyo con la clave de la sesión (P-0029). Su acceso desde un eventual menú del perfil con la opción "Mis apoyos" (parte de H-6) sería simplemente un atajo que llega a este filtro con el control ya activado.
-- Una búsqueda por palabras del texto del tombstone (por ejemplo "removida") puede devolver propuestas retiradas (P-0023). Es ruido aceptado.
+- Las propuestas retiradas no se mezclan con las propuestas en los resultados de la búsqueda ni de los filtros (P-0033). La búsqueda puede dar acceso a ellas con un filtro de retiradas o con una búsqueda por número; la forma concreta se decide al diseñar este flujo. El filtro de vínculos a propuestas específicas admite indicar una retirada y devuelve las propuestas vigentes que la vinculan.
 - F-AP-05 puede invocarse desde la página principal o desde otros puntos de entrada de UX. El flujo no cambia según el punto de entrada.
 
 ### F-AP-06 — Visualización de una propuesta y sus vínculos
 
 **Componente**: aplicación destino.
 
-**ADRs y documentos que lo gobiernan**: P-0010, P-0012, P-0017, P-0018, P-0019, P-0023. También `design/aplicaciones/participacion_ciudadana/vinculacion_de_propuestas.md`.
+**ADRs y documentos que lo gobiernan**: P-0010, P-0012, P-0017, P-0018, P-0019, P-0023, P-0033. También `design/aplicaciones/participacion_ciudadana/vinculacion_de_propuestas.md`.
 
 **Condición de entrada**
 
@@ -335,7 +336,7 @@ El ciudadano accede a una propuesta concreta. Las vías de entrada son: pulsar u
 
 **Bifurcaciones, errores y degradación**
 
-- *Propuesta retirada (tombstone)*: la propuesta tiene el contenido del tombstone (título "Propuesta removida por <causal>", cuerpo con el texto largo de la causal, conteo de apoyos en cero, sin vínculos salientes propios pero potencialmente con vínculos entrantes desde otras propuestas, P-0023). La aplicación no tiene un flag dedicado para distinguir tombstones; el ciudadano los identifica por contenido.
+- *Propuesta retirada (tombstone)*: la propuesta tiene el contenido del tombstone (título "Propuesta removida por <causal>", cuerpo con el texto largo de la causal, conteo de apoyos en cero, sin vínculos salientes propios pero potencialmente con vínculos entrantes desde otras propuestas, P-0023). La aplicación lo reconoce por la causal de retiro registrada y lo muestra como aviso de retiro (P-0033): sin apoyos, relevancia ni señales, y sin los controles de acción del paso 3, con sesión o sin ella. Muestra las propuestas que lo mencionan.
 - *M-DEBUG*: F-AP-06 en sí no genera eventos logueables (la visualización es una lectura). Los eventos logueables aparecen cuando se invoca F-AP-07 o F-AP-08 desde acá, y la advertencia y confirmación se manejan en esos flujos.
 
 **Notas**
@@ -349,7 +350,7 @@ El ciudadano accede a una propuesta concreta. Las vías de entrada son: pulsar u
 
 **Componente**: aplicación destino.
 
-**ADRs y documentos que lo gobiernan**: P-0010, P-0012, P-0020.
+**ADRs y documentos que lo gobiernan**: P-0010, P-0012, P-0020, P-0033.
 
 **Condición de entrada**
 
@@ -383,12 +384,13 @@ El flujo bifurca en dos ramas según la acción.
 
 - El sistema no expone en ninguna interfaz el concepto de rechazo, oposición o desaprobación (P-0012). El único estado posible del ciudadano respecto a una propuesta es apoyarla o no apoyarla.
 - Retirar un apoyo no deja registro visible (P-0012). La interfaz simplemente vuelve al estado "no apoyada" y el conteo disminuye.
+- Una propuesta retirada no admite apoyos (P-0033): F-AP-06 no ofrece el control y la aplicación rechaza el pedido.
 
 ### F-AP-08 — Creación de propuesta (original o derivada)
 
 **Componente**: aplicación destino.
 
-**ADRs y documentos que lo gobiernan**: P-0010, P-0011, P-0017, P-0018, P-0020, P-0022. También `design/aplicaciones/participacion_ciudadana/vinculacion_de_propuestas.md`.
+**ADRs y documentos que lo gobiernan**: P-0010, P-0011, P-0017, P-0018, P-0020, P-0022, P-0033. También `design/aplicaciones/participacion_ciudadana/vinculacion_de_propuestas.md`.
 
 **Condición de entrada**
 
@@ -423,6 +425,7 @@ Ambos puntos de entrada llevan al mismo flujo, con la única diferencia de cómo
 
 - *Cupo agotado* (paso 1): pantalla informativa intermedia con fecha del próximo slot. El editor no se abre.
 - *Vínculo a propuesta inexistente* (paso 3 al publicar, paso 6 al validar): la aplicación rechaza la publicación con indicación específica de qué id no fue resuelto. El ciudadano corrige y reintenta.
+- *Vínculo a propuesta retirada* (paso 3 al publicar, paso 6 al validar): la aplicación lo rechaza, con indicación de que esa propuesta fue retirada (P-0033). F-AP-06 no ofrece crear una propuesta vinculada a una retirada.
 - *Rechazo del revisor con corrección* (paso 5): iteración sin límite hasta que el ciudadano corrige o cancela.
 - *Fallo del revisor agotados los reintentos* (paso 5): rechazo con mensaje de fallo transitorio. Draft no preservado por el servidor.
 - *Cancelación del ciudadano*: en cualquier momento antes del paso 6 el ciudadano puede abandonar; el draft se pierde.

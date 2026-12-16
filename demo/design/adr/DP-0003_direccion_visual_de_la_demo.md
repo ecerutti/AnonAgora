@@ -1,6 +1,6 @@
 # DP-0003 — Dirección visual de la demo
 
-**Estado:** Activo
+**Estado:** Parcialmente supersedido por P-0033
 
 ## Contexto
 

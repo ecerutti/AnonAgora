@@ -308,6 +308,12 @@ _Referencia: P-0017 (Decisión 2)._
 
 ## 6. Moderación y ciclo de vida de propuestas
 
+**aviso de retiro**
+
+Nombre que recibe el tombstone en los textos para el ciudadano: lo que queda en lugar de una propuesta retirada. Ver **tombstone**.
+
+_Referencia: P-0023 (Decisión 6), P-0033._
+
 **catálogo de causales**
 
 Lista configurable de causales que habilitan el retiro de una propuesta. Cada entrada incluye un identificador, un texto corto (usado en el título del tombstone) y un texto largo (usado en el cuerpo del tombstone). El catálogo por defecto incluye "orden judicial" y "contenido manifiestamente ilegal". El operador puede agregar o retirar entradas según el marco legal de su jurisdicción; las causales agregadas deben corresponder a obligaciones legales, no a criterios editoriales.
@@ -320,13 +326,19 @@ Entrada del catálogo de causales que habilita el retiro de una propuesta. Defin
 
 _Referencia: P-0023 (Decisiones 4 y 6)._
 
+**propuesta vigente**
+
+Propuesta sin causal de retiro registrada. No es un dato almacenado: una propuesta está retirada si y solo si tiene una causal registrada, y no existe ningún otro estado. Todas las funciones de participación (listado, ranking, señales, búsqueda, filtros, apoyos, vínculos nuevos) operan sobre las propuestas vigentes.
+
+_Referencia: P-0033._
+
 **retiro**
 
 Operación excepcional que descarta el contenido de una propuesta publicada y la reemplaza por un tombstone. Solo puede activarse ante causales del catálogo (obligaciones legales), a instancia de requerimiento judicial o por iniciativa del operador ante contenido manifiestamente ilegal. No existe retiro a pedido del autor.
 
-El retiro no es edición: descarta el contenido en lugar de modificarlo. La propuesta retirada conserva únicamente su `id`; el resto se reescribe con los textos del catálogo correspondientes a la causal aplicada.
+El retiro no es edición: descarta el contenido en lugar de modificarlo. La propuesta retirada conserva su `id` y la causal aplicada; el resto se reescribe con los textos del catálogo correspondientes a esa causal. Es irreversible y es la única forma de sacar una propuesta del listado: siempre deja un aviso público con su causal.
 
-_Referencia: P-0023._
+_Referencia: P-0023, P-0033._
 
 **revisor de lenguaje**
 
@@ -336,9 +348,11 @@ _Referencia: P-0011, P-0022._
 
 **tombstone**
 
-Estado de una propuesta retirada. La propuesta conserva únicamente su `id` (para preservar la integridad referencial de vínculos entrantes) y los textos derivados del catálogo de causales aplicado (título y cuerpo). El resto del contenido original (fecha de publicación, apoyos, vínculos salientes) se actualiza, resetea o elimina. Los textos del tombstone quedan congelados al momento del retiro; cambios posteriores al catálogo no los afectan.
+Estado de una propuesta retirada, que ante el ciudadano se presenta como **aviso de retiro**. La propuesta conserva su `id` (para preservar la integridad referencial de vínculos entrantes), la causal aplicada y los textos derivados del catálogo de causales (título y cuerpo). El resto del contenido original (fecha de publicación, apoyos, vínculos salientes) se actualiza, resetea o elimina. Los textos del tombstone quedan congelados al momento del retiro; cambios posteriores al catálogo no los afectan.
 
-_Referencia: P-0023 (Decisiones 6 y 7)._
+Un tombstone no es una propuesta: no admite apoyos, vínculos nuevos ni ninguna otra acción de participación, y no aparece en el listado, el ranking ni las señales, ni mezclado con las propuestas en los resultados de la búsqueda. El listado muestra siempre el total de retiros, que lleva a la vista de retiros. Se llega a un tombstone por su dirección, por los vínculos entrantes y por esa vista.
+
+_Referencia: P-0023 (Decisiones 6 y 7), P-0033._
 
 ## 7. Ranking y visibilidad
 

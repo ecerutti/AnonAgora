@@ -76,7 +76,7 @@ El seed publica S17 con una edad de 60 días y le da apoyos. S21 la vincula a lo
 | Función | Cómo la ejercita el seed |
 |---|---|
 | Búsqueda con morfología | S03, S18, S22 y S38 usan "jubilación", "jubilaciones", "jubilados" y "pensionados", el ejemplo de P-0019 |
-| Ruido aceptado de los tombstones | Buscar "removida" devuelve S17 (P-0023) |
+| Avisos de retiro fuera de los resultados | Buscar "removida" no devuelve S17; el total de retiros es 1 y la vista de retiros muestra S17 (P-0033) |
 | Emergente / Tendencia | Las cinco propuestas de cada señal |
 | Cantidad de vínculos | Desde 0 (la mayoría) hasta 10 (S29) |
 | Vínculos a propuestas específicas | "S02 y S09" devuelve S28 y S29; "S03 y S18" devuelve S38 |

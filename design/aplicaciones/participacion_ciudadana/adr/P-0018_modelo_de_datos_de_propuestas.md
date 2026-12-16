@@ -1,6 +1,6 @@
 # P-0018 — Modelo de datos de propuestas
 
-**Estado:** Parcialmente supersedido por P-0030
+**Estado:** Parcialmente supersedido por P-0030 y P-0033
 
 ## Contexto
 

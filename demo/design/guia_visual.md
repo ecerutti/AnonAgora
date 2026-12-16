@@ -190,7 +190,7 @@ Un panel de radio 8px con el título de la propuesta a todo el ancho. Debajo:
 - **Volver:** el enlace "Volver a las propuestas" va sobre el panel, en `--text-md`, sin flecha.
 - **URLs:** van como texto plano, no clickeable, en la tipografía de números, sobre `--color-paper`.
 
-**Propuesta retirada (P-0023):** usa exactamente la misma plantilla. Solo cambia el contenido que define P-0023: el título "Propuesta removida por <causal>", el texto de la causal como cuerpo, 0 apoyos, la fecha del retiro y los vínculos entrantes. No tiene color, ícono ni estilo propio.
+**Propuesta retirada (P-0023, P-0033):** usa la misma plantilla, sin color, ícono ni estilo propio. Cambia el contenido que define P-0023: el título "Propuesta removida por <causal>", el texto de la causal como cuerpo, la fecha del retiro y los vínculos entrantes. Como un aviso de retiro no participa (P-0033), la ficha no muestra apoyos, relevancia ni señales, y no hay acciones: ni apoyar ni crear una vinculada.
 
 ### Mi identidad (P-0028)
 
