@@ -6,13 +6,16 @@ import { clasificar, percentil, type DatosDeRanking } from './ranking';
 
 const CARGA = new Date('2026-12-09T12:00:00Z');
 
-/** Estado de la semilla recién cargada, según `datos_iniciales.md`. */
+/**
+ * Propuestas vigentes de la semilla recién cargada, según `datos_iniciales.md`. El aviso de
+ * retiro (S17) no participa del ranking ni de las señales (P-0033).
+ */
 function semillaRecienCargada(): DatosDeRanking[] {
-  return PROPUESTAS_DE_LA_SEMILLA.map((s) => ({
+  return PROPUESTAS_DE_LA_SEMILLA.filter((s) => !s.retiro).map((s) => ({
     id: s.ref,
-    fechaPublicacion: new Date(CARGA.getTime() - (s.retiro?.edadDias ?? s.edadDias) * MS_POR_DIA),
-    apoyos: s.retiro ? 0 : s.apoyos,
-    apoyosEnVentana: s.retiro ? 0 : s.enVentana,
+    fechaPublicacion: new Date(CARGA.getTime() - s.edadDias * MS_POR_DIA),
+    apoyos: s.apoyos,
+    apoyosEnVentana: s.enVentana,
   }));
 }
 
@@ -30,8 +33,8 @@ describe('ranking de la semilla recién cargada (datos_iniciales.md, "Resultado 
   const con = (filtro: (c: { tendencia: boolean; emergente: boolean }) => boolean) =>
     [...clasificacion].filter(([, c]) => filtro(c)).map(([ref]) => ref).sort();
 
-  it('tiene 40 propuestas, 3.294 apoyos y 205 en la ventana de tendencia', () => {
-    expect(datos).toHaveLength(40);
+  it('tiene 39 propuestas vigentes, 3.294 apoyos y 205 en la ventana de tendencia', () => {
+    expect(datos).toHaveLength(39);
     expect(datos.reduce((s, x) => s + x.apoyos, 0)).toBe(3294);
     expect(datos.reduce((s, x) => s + x.apoyosEnVentana, 0)).toBe(205);
   });
@@ -48,9 +51,9 @@ describe('ranking de la semilla recién cargada (datos_iniciales.md, "Resultado 
     expect(con((c) => c.emergente)).toEqual(['S34', 'S35', 'S36', 'S37', 'S38']);
   });
 
-  it('el ritmo promedio de la plataforma es 1,96 apoyos por día', () => {
+  it('el ritmo promedio de la plataforma es 2,01 apoyos por día', () => {
     const promedio = [...clasificacion.values()].reduce((s, c) => s + c.ritmo, 0) / clasificacion.size;
-    expect(promedio).toBeCloseTo(1.96, 2);
+    expect(promedio).toBeCloseTo(2.01, 2);
   });
 
   it('las primeras por relevancia son S36 (100), S37 (52), S34 (40), S38 (9) y S35 (7)', () => {

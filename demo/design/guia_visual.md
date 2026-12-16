@@ -142,7 +142,8 @@ Panel con fondo `--color-accent-soft` y radio de 8px, al principio del contenido
 
 - **Encabezado:** título "Propuestas", la bajada en `--color-muted` y, a la derecha, el botón primario "Crear una propuesta".
 - **Búsqueda:** un panel con el campo de texto, que ocupa el ancho disponible, y a su derecha los botones Buscar y Filtros. Filtros es un `<details>` estilizado como botón secundario. Al abrirse toma `--color-accent-soft` y despliega debajo, separados por un filete, los siete filtros de P-0019 en una grilla.
-- **Resultados:** un panel con una barra superior que contiene el conteo ("40 propuestas", en la tipografía de números, sin cortes de línea) y el selector de orden, seguida de la tabla del ranking a todo el ancho y la paginación.
+- **Resultados:** un panel con una barra superior que contiene el conteo ("39 propuestas", en la tipografía de números, sin cortes de línea), a su lado el total de retiros en `--text-sm` y `--color-muted` ("1 propuesta retirada por causal legal", enlace a la vista de retiros; "Ninguna propuesta retirada", sin enlace, si no hay), y el selector de orden, seguida de la tabla del ranking a todo el ancho y la paginación (P-0033).
+- **Vista de retiros (P-0033):** la misma estructura de página, con "Volver a las propuestas", el encabezado "Propuestas retiradas" con su bajada y un panel de resultados con el conteo y una lista de avisos: número, título con la causal y "Retirada el <fecha>" en `--text-sm`, separados por filetes como la lista de vínculos. Sin estilo propio.
 
 ### Tabla del ranking (P-0010)
 

@@ -24,7 +24,15 @@ export interface SesionDeCiudadano {
   tcVersionAceptada: string | null;
   /** La bienvenida con el pseudónimo todavía no se mostró. */
   bienvenidaPendiente: boolean;
+  /**
+   * Resultado de la última acción sobre un apoyo (F-AP-07), que el detalle de esa propuesta
+   * muestra una sola vez. Viaja en la sesión y no en la dirección, para que el historial del
+   * navegador no guarde qué propuestas apoyó el ciudadano.
+   */
+  avisoDeApoyo?: { propuestaId: string; resultado: ResultadoDeApoyo };
 }
+
+export type ResultadoDeApoyo = 'registrado' | 'retirado';
 
 export type Sesion = SesionDeRegistro | SesionDeCiudadano;
 

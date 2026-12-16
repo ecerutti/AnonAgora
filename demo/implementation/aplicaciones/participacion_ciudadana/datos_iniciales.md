@@ -68,7 +68,7 @@ El seed publica S17 con una edad de 60 días y le da apoyos. S21 la vincula a lo
 
 - **40 propuestas** (39 activas y 1 retirada), **3.294 apoyos**, de los cuales **205** caen en la ventana de tendencia: muy por encima del mínimo de 20, así que las señales están activas.
 - **🔥 tendencia (5):** S36, S37, S34, S04 y S06. El percentil 90 de apoyos nuevos es 20; el valor es el mismo con los dos métodos habituales de cálculo del percentil (rango más cercano e interpolación lineal), así que el resultado no depende de la implementación.
-- **🌱 emergente (5):** S36, S37, S34, S38 y S35. El ritmo promedio de la plataforma es 1,96 apoyos por día.
+- **🌱 emergente (5):** S36, S37, S34, S38 y S35. El ritmo promedio de la plataforma es 2,01 apoyos por día, calculado sobre las 39 propuestas vigentes: el aviso de retiro no participa de las señales (P-0033).
 - **Primeras del ranking por relevancia:** S36 (100), S37 (52), S34 (40), S38 (9), S35 (7). Las propuestas antiguas quedan con relevancia entre 1 y 5 aunque tengan cientos de apoyos, y S39, publicada ayer con 3 apoyos, queda por encima de S01, que tiene 380. Es el efecto del decaimiento con G = 1.0 y de los multiplicadores de P-0010.
 
 ## Cobertura de la búsqueda y los filtros (P-0019)

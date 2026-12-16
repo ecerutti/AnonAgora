@@ -43,7 +43,8 @@ export function percentil(valores: readonly number[], p: number): number {
 /**
  * Clasifica todas las propuestas a la vez: la tendencia (percentil), la emergencia
  * (promedio) y la relevancia (normalización al mayor score) dependen del conjunto.
- * Las propuestas retiradas participan como cualquier otra, con cero apoyos (P-0029).
+ * Recibe solo las propuestas vigentes: los avisos de retiro no participan del ranking ni
+ * de las señales (P-0033).
  */
 export function clasificar(
   propuestas: readonly DatosDeRanking[],

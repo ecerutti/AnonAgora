@@ -150,13 +150,12 @@ export function PaginaMiIdentidad({ contexto, pseudonimo }: { contexto: Contexto
   );
 }
 
-/** Funciones con sesión que la demo todavía no tiene: crear propuestas y apoyar. */
-export function PaginaNoDisponible({ contexto, funcion }: { contexto: ContextoDeVista; funcion: 'crear' | 'apoyar' }) {
-  const titulo = funcion === 'crear' ? 'Crear propuestas todavía no está disponible' : 'Apoyar propuestas todavía no está disponible';
+/** Función con sesión que la demo todavía no tiene: crear propuestas. */
+export function PaginaNoDisponible({ contexto }: { contexto: ContextoDeVista }) {
   return (
-    <Pagina {...contexto} titulo="Todavía no disponible" seccion={funcion === 'crear' ? 'nueva' : null}>
+    <Pagina {...contexto} titulo="Todavía no disponible" seccion="nueva">
       <section class="panel paso" aria-labelledby="t-paso">
-        <h1 id="t-paso">{titulo}</h1>
+        <h1 id="t-paso">Crear propuestas todavía no está disponible</h1>
         <p>Esta parte de la demostración se está construyendo. Por ahora podés recorrer las propuestas publicadas.</p>
         <p class="paso-acciones">
           <a href="/">Ir a las propuestas</a>

@@ -27,8 +27,15 @@ import {
 import type { ContextoDeVista } from './vistas/Pagina';
 import { PaginaTerminos } from './vistas/Terminos';
 
-export type Entorno = { Variables: { sesion: Sesion | undefined; idSesion: string | undefined } };
-type Pedido = Context<Entorno>;
+export type Entorno = {
+  Variables: {
+    sesion: Sesion | undefined;
+    idSesion: string | undefined;
+    /** Resultado de la última acción sobre un apoyo, retirado de la sesión para este pedido (F-AP-07). */
+    avisoDeApoyo?: SesionDeCiudadano['avisoDeApoyo'];
+  };
+};
+export type Pedido = Context<Entorno>;
 
 /** Ruta que recibe el ticket del registro, en un formulario que envía el emisor (P-0026). */
 export const RUTA_DE_CONTINUACION = '/registro/continuar';
@@ -58,6 +65,14 @@ export function contextoDe(c: Pedido, dep: Pick<Dependencias, 'debug' | 'urlEmis
   return { debug: dep.debug, urlEmisor: dep.urlEmisor, sesion: ciudadano !== undefined && !enOnboarding, enOnboarding };
 }
 
+/** La sesión de ciudadano del pedido; si no hay, la respuesta que lleva al ingreso. */
+export function ciudadanoDe(c: Pedido): SesionDeCiudadano | Response {
+  const sesion = c.get('sesion');
+  if (sesion?.tipo === 'ciudadano') return sesion;
+  // Una cookie sin sesión es una sesión que venció (P-0027).
+  return c.redirect(c.get('idSesion') === undefined ? '/ingresar' : '/ingresar?motivo=inactividad', 303);
+}
+
 export function montarCuenta(app: Hono<Entorno>, dep: Dependencias): void {
   const contexto = (c: Pedido) => contextoDe(c, dep);
   const visitante: ContextoDeVista = { debug: dep.debug, urlEmisor: dep.urlEmisor, sesion: false };
@@ -78,13 +93,6 @@ export function montarCuenta(app: Hono<Entorno>, dep: Dependencias): void {
     deleteCookie(c, COOKIE, OPCIONES_DE_COOKIE);
     c.set('idSesion', undefined);
     c.set('sesion', undefined);
-  };
-  /** La sesión de ciudadano del pedido; si no hay, la respuesta que lleva al ingreso. */
-  const ciudadanoDe = (c: Pedido): SesionDeCiudadano | Response => {
-    const sesion = c.get('sesion');
-    if (sesion?.tipo === 'ciudadano') return sesion;
-    // Una cookie sin sesión es una sesión que venció (P-0027).
-    return c.redirect(c.get('idSesion') === undefined ? '/ingresar' : '/ingresar?motivo=inactividad', 303);
   };
   const estadoDeLaSesion = (c: Pedido) => {
     const restanteMs = dep.sesiones.restante(c.get('idSesion'));
@@ -272,15 +280,10 @@ export function montarCuenta(app: Hono<Entorno>, dep: Dependencias): void {
     return pagina(c, <PaginaMiIdentidad contexto={contexto(c)} pseudonimo={sesion.pseudonimo} />);
   });
 
-  // Crear y apoyar todavía no existen: sus controles llevan a un aviso.
+  // Crear propuestas todavía no existe: su control lleva a un aviso.
   app.get('/propuestas/nueva', (c) => {
     const sesion = ciudadanoDe(c);
-    return sesion instanceof Response ? sesion : pagina(c, <PaginaNoDisponible contexto={contexto(c)} funcion="crear" />);
-  });
-
-  app.post('/propuestas/:id/apoyo', (c) => {
-    const sesion = ciudadanoDe(c);
-    return sesion instanceof Response ? sesion : pagina(c, <PaginaNoDisponible contexto={contexto(c)} funcion="apoyar" />);
+    return sesion instanceof Response ? sesion : pagina(c, <PaginaNoDisponible contexto={contexto(c)} />);
   });
 }
 

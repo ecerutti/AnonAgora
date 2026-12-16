@@ -1,6 +1,6 @@
 // Servidor HTTP de la aplicación destino: listado y detalle de propuestas, términos y
-// condiciones, registro, ingreso y sesión (en `cuenta.tsx`), estáticos, chequeo de salud y
-// páginas de estado.
+// condiciones, registro, ingreso y sesión (en `cuenta.tsx`), apoyos (en `apoyos.tsx`),
+// estáticos, chequeo de salud y páginas de estado.
 import { Hono } from 'hono';
 import type { Kysely } from 'kysely';
 import type { ClienteDelCanal, PoliticaDeReintentos } from '../comun/canal/cliente';
@@ -8,20 +8,30 @@ import { encabezadosDeSeguridad, estaticos, soloDesdeElPropioSitio } from '../co
 import { describirError, type Registro } from '../comun/registro';
 import type { Reloj } from '../comun/reloj';
 import { html } from '../comun/vistas/Documento';
+import { montarApoyos } from './apoyos';
 import { contextoDe, montarCuenta, RUTA_DE_CONTINUACION, type Entorno } from './cuenta';
-import { cuerpoDePropuesta, propuestasConConteos, vinculosDePropuesta } from './datos/propuestas';
+import {
+  apoyaLaPropuesta,
+  cantidadDeRetiros,
+  datosDePropuesta,
+  propuestasConConteos,
+  propuestasRetiradas,
+  vinculosDePropuesta,
+} from './datos/propuestas';
 import type { Credenciales } from './dominio/credencial';
-import { armarDetalle } from './dominio/detalle';
+import { armarAviso, armarDetalle } from './dominio/detalle';
 import type { MinimosDeLaFrase } from './dominio/frase';
 import { leerIdentificador } from './dominio/identificadores';
 import { armarListado, leerOrden, leerPagina, type Listado } from './dominio/listado';
+import { armarVistaDeRetiros, type VistaDeRetiros } from './dominio/retiros';
 import { PARAMETROS_DEL_RANKING, PROPUESTAS_POR_PAGINA } from './dominio/parametros';
 import { inicioDeVentanaDeTendencia } from './dominio/ranking';
 import type { Sesiones } from './dominio/sesiones';
 import type { TablasAplicacion } from './esquema';
 import type { EventoAplicacion } from './registro';
 import { ErrorInterno, NoEncontrada } from './vistas/Estados';
-import { PaginaDetalle } from './vistas/Detalle';
+import { PaginaAvisoDeRetiro, PaginaDetalle, type EstadoDelApoyo } from './vistas/Detalle';
+import { PaginaRetiros } from './vistas/Retiros';
 import { PaginaListado } from './vistas/Listado';
 import { PaginaTerminos } from './vistas/Terminos';
 
@@ -57,6 +67,8 @@ export function crearServidorAplicacion(dep: DependenciasAplicacion): Hono<Entor
   // Sesión, registro, onboarding, ingreso y salida. Va antes que las demás rutas: resuelve la
   // sesión de cada pedido y no deja pasar a quien tiene el onboarding pendiente.
   montarCuenta(app, dep);
+  // Dar y retirar apoyos (F-AP-07).
+  montarApoyos(app, dep);
 
   app.get('/', async (c) => {
     const contexto = contextoDe(c, dep);
@@ -68,17 +80,37 @@ export function crearServidorAplicacion(dep: DependenciasAplicacion): Hono<Entor
     const pagina = leerPagina(c.req.query('pagina'));
     const ahora = dep.reloj.ahora();
     let listado: Listado | null;
+    let retiradas: number | null;
     try {
-      const filas = await propuestasConConteos(dep.base, inicioDeVentanaDeTendencia(ahora, PARAMETROS_DEL_RANKING));
+      const [filas, cantidad] = await Promise.all([
+        propuestasConConteos(dep.base, inicioDeVentanaDeTendencia(ahora, PARAMETROS_DEL_RANKING)),
+        cantidadDeRetiros(dep.base),
+      ]);
       listado = armarListado(filas, ahora, PARAMETROS_DEL_RANKING, orden, pagina, PROPUESTAS_POR_PAGINA);
+      retiradas = cantidad;
     } catch (error) {
       dep.registro.registrar('error_interno', describirError(error));
       listado = null;
+      retiradas = null;
     }
     return c.html(
-      html(<PaginaListado contexto={contexto} orden={orden} listado={listado} bienvenida={bienvenida} />),
+      html(
+        <PaginaListado contexto={contexto} orden={orden} listado={listado} retiradas={retiradas} bienvenida={bienvenida} />,
+      ),
       listado ? 200 : 503,
     );
+  });
+
+  // Vista de retiros (P-0033): los avisos de retiro, a los que lleva el total del listado.
+  app.get('/retiros', async (c) => {
+    let vista: VistaDeRetiros | null;
+    try {
+      vista = armarVistaDeRetiros(await propuestasRetiradas(dep.base), leerPagina(c.req.query('pagina')), PROPUESTAS_POR_PAGINA);
+    } catch (error) {
+      dep.registro.registrar('error_interno', describirError(error));
+      vista = null;
+    }
+    return c.html(html(<PaginaRetiros contexto={contextoDe(c, dep)} vista={vista} />), vista ? 200 : 503);
   });
 
   // Detalle de una propuesta (F-AP-06). El número se acepta como lo escriba la persona
@@ -89,15 +121,40 @@ export function crearServidorAplicacion(dep: DependenciasAplicacion): Hono<Entor
     if (id === null) return c.notFound();
     if (id !== pedido) return c.redirect(`/propuestas/${id}`, 301);
     const ahora = dep.reloj.ahora();
-    const cuerpo = await cuerpoDePropuesta(dep.base, id);
-    if (cuerpo === undefined) return c.notFound();
-    const [filas, vinculos] = await Promise.all([
+    const datos = await datosDePropuesta(dep.base, id);
+    if (datos === undefined) return c.notFound();
+    const [filas, retiradas, vinculos] = await Promise.all([
       propuestasConConteos(dep.base, inicioDeVentanaDeTendencia(ahora, PARAMETROS_DEL_RANKING)),
+      propuestasRetiradas(dep.base),
       vinculosDePropuesta(dep.base, id),
     ]);
-    const detalle = armarDetalle(filas, ahora, PARAMETROS_DEL_RANKING, id, cuerpo, vinculos);
+    // Un aviso de retiro no es una propuesta: sin datos de participación ni acciones (P-0033).
+    if (datos.retirada) {
+      const aviso = armarAviso(
+        { id, titulo: datos.titulo, cuerpo: datos.cuerpo, fechaRetiro: datos.fecha },
+        filas,
+        retiradas,
+        ahora,
+        PARAMETROS_DEL_RANKING,
+        vinculos.laMencionan,
+      );
+      return c.html(html(<PaginaAvisoDeRetiro contexto={contextoDe(c, dep)} aviso={aviso} />));
+    }
+    const detalle = armarDetalle(filas, retiradas, ahora, PARAMETROS_DEL_RANKING, id, datos.cuerpo, vinculos);
     if (detalle === null) return c.notFound();
-    return c.html(html(<PaginaDetalle contexto={contextoDe(c, dep)} detalle={detalle} />));
+    // Con sesión, si el ciudadano la apoya: lo sabe solo con la clave de apoyos de la sesión (P-0029).
+    const sesion = c.get('sesion');
+    let apoyo: EstadoDelApoyo | undefined;
+    if (sesion?.tipo === 'ciudadano') {
+      const aviso = c.get('avisoDeApoyo');
+      apoyo = {
+        apoya: await apoyaLaPropuesta(dep.base, sesion.claves.claveDeApoyos, id),
+        aviso: aviso?.propuestaId === id ? aviso.resultado : undefined,
+      };
+    }
+    return c.html(
+      html(<PaginaDetalle contexto={contextoDe(c, dep)} detalle={detalle} apoyo={apoyo} />),
+    );
   });
 
   app.get('/terminos', (c) => c.html(html(<PaginaTerminos contexto={contextoDe(c, dep)} />)));

@@ -305,13 +305,12 @@ describe.skipIf(!hayBaseDePrueba)('sesión (F-AP-03, P-0027, P-0028)', () => {
       expect((await pestana.pedir('/terminos')).texto).toContain('js/sesion.js');
     }));
 
-  it('las funciones que todavía no existen lo dicen', () =>
+  it('crear propuestas, que todavía no existe, lo dice', () =>
     conBase(async (base) => {
       const entorno = armarAplicacion(base);
       const pestana = navegador(entorno.app);
       await registrarse(base, entorno, pestana);
       expect((await pestana.pedir('/propuestas/nueva')).texto).toContain('Crear propuestas todavía no está disponible');
-      expect((await pestana.pedir('/propuestas/7QX4/apoyo', {})).texto).toContain('Apoyar propuestas todavía no está disponible');
     }));
 
   it('los pedidos que cambian algo se rechazan si vienen de otro sitio, salvo la llegada del ticket', () =>

@@ -31,6 +31,11 @@
 .resultados { background: var(--color-paper-3); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
 .barra-resultados { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .barra-resultados h2 { font-size: var(--text-md); font-weight: 600; white-space: nowrap; letter-spacing: 0; }
+/* Total de retiros (P-0033): siempre a la vista junto al total de propuestas */
+.barra-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-md); }
+.retiros { font-size: var(--text-sm); color: var(--color-muted); }
+.retiros a { color: var(--color-muted); }
+.retiros a:hover { color: var(--color-ink); }
 .orden { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); margin: 0; }
 
 /* Tabla del ranking (P-0010) */
@@ -87,6 +92,9 @@
 .acciones form { margin: 0; }
 .acciones .boton { width: 100%; }
 .nota-accion { font-size: var(--text-sm); color: var(--color-muted); }
+/* Estado del apoyo del ciudadano (F-AP-07): apoya, o acaba de apoyar o de retirar su apoyo */
+.aviso-apoyo { font-weight: 600; }
+.aviso-apoyo-registrado { color: var(--color-success); }
 .cuerpo { margin-right: calc(var(--ficha) + var(--space-2xl)); font-size: 1.125rem; line-height: 1.65; max-width: 40rem; overflow-wrap: break-word; }
 .cuerpo > * + * { margin-top: var(--space-md); }
 .cuerpo h2, .cuerpo h3, .cuerpo h4, .cuerpo h5, .cuerpo h6 { margin-top: var(--space-xl); font-size: var(--text-lg); }
@@ -102,6 +110,12 @@
 .lista-vinculos a { color: var(--color-ink); }
 .lista-vinculos a:hover { text-decoration-color: var(--color-accent); }
 .vinc-dato { font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
+/* Vista de retiros (P-0033): la misma lista que los vínculos, dentro del panel de resultados */
+.lista-retiros { list-style: none; margin: 0; padding: var(--space-xs) var(--space-lg); }
+.lista-retiros li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2xs) var(--space-sm); padding: var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
+.lista-retiros li:last-child { border-bottom: 0; }
+.lista-retiros a { color: var(--color-ink); }
+.lista-retiros a:hover { text-decoration-color: var(--color-accent); }
 .vacio { color: var(--color-muted); }
 
 /* Términos y condiciones */

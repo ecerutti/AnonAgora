@@ -10,16 +10,20 @@ por un canal con mTLS (DI-0006):
 - **Aplicación destino** (`aplicacion/`, esquema `participacion`): la plataforma de
   participación. Muestra el listado de propuestas, el detalle de cada una y los términos y
   condiciones, y tiene el registro (frase secreta, tutorial y aceptación de los términos), el
-  ingreso, "Mi identidad" y el cierre de sesión. Crear y apoyar propuestas todavía no está
-  construido: sus controles llevan a un aviso.
+  ingreso, "Mi identidad", el cierre de sesión y dar y retirar apoyos (F-AP-07). Las
+  propuestas retiradas se muestran como avisos de retiro, fuera del listado, con el total
+  de retiros a la vista y una vista de retiros (P-0033). Crear propuestas todavía no está
+  construido: su control lleva a un aviso.
 
-El JavaScript del navegador (`aplicacion/cliente/`) es mínimo y tiene tres módulos:
+El JavaScript del navegador (`aplicacion/cliente/`) es mínimo y tiene cuatro módulos:
 
 - `frase.ts` transforma la frase secreta en un hash antes de enviarla (P-0009), de modo que
   el servidor nunca la recibe. Sin JavaScript no se puede registrar ni ingresar.
 - `sesion.ts` cierra la pantalla cuando la sesión vence por inactividad (P-0027).
 - `orden.ts` reordena el listado al elegir un criterio; sin JavaScript, el selector funciona
   con su botón.
+- `confirmacion.ts` pide la confirmación del retiro de un apoyo (H-8) en un diálogo modal; sin
+  JavaScript, el servidor la pide en una página propia.
 
 Los logos de ANSES y ARCA de la verificación simulada (`emisor/estaticos/logos/`) provienen de
 Wikimedia Commons (`ANSES logo20.svg` y `ARCA logo.png`), donde figuran en el dominio público.

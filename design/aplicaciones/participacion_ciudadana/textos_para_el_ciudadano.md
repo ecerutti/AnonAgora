@@ -1,6 +1,6 @@
 # Textos para el ciudadano
 
-Este documento especifica los textos que la aplicación de participación ciudadana muestra al ciudadano en el registro (F-CI-01 y F-AP-01), en el onboarding (tutorial y términos y condiciones, `notas/inventario_de_flujos_ui_ux.md`, F-AP-01 y H-2), en el ingreso y el cierre de sesión (F-AP-02 y F-AP-03) y en las propuestas retiradas (catálogo de causales, P-0023). Son textos de plataforma: valen para cualquier despliegue.
+Este documento especifica los textos que la aplicación de participación ciudadana muestra al ciudadano en el registro (F-CI-01 y F-AP-01), en el onboarding (tutorial y términos y condiciones, `notas/inventario_de_flujos_ui_ux.md`, F-AP-01 y H-2), en el ingreso y el cierre de sesión (F-AP-02 y F-AP-03), al dar y retirar apoyos (F-AP-07) y en las propuestas retiradas (avisos y vista de retiros, P-0033, y catálogo de causales, P-0023). Son textos de plataforma: valen para cualquier despliegue.
 
 ## Convenciones
 
@@ -329,6 +329,49 @@ Tu identidad anónima no queda a la vista mientras usás la plataforma, porque e
 |---|---|
 | La sesión se cerró por inactividad (P-0027). Se muestra en la pantalla de ingreso, sin mencionar la identidad. | La sesión se cerró por inactividad. Para seguir, volvé a ingresar. |
 | El ciudadano eligió salir | Sin mensaje. |
+
+## Apoyos
+
+Textos del control de apoyo en el detalle de una propuesta (F-AP-07). Una propuesta retirada no admite apoyos ni vínculos nuevos (P-0033): no muestra el control de apoyo ni el de crear una vinculada, ni la invitación a ingresar para hacerlo.
+
+### Control de apoyo
+
+| Estado | Texto sobre el control | Botón | Nota debajo de las acciones |
+|---|---|---|---|
+| No la apoya | Sin texto. | **Apoyar esta propuesta** | Tu apoyo se suma al conteo público. Nadie puede ver quiénes apoyaron. |
+| La apoya | Apoyás esta propuesta. | **Retirar mi apoyo** | Podés retirar tu apoyo cuando quieras. Nadie puede ver quiénes apoyaron. |
+| Acaba de apoyarla (una sola vez) | Tu apoyo quedó registrado. | **Retirar mi apoyo** | Igual que "La apoya". |
+| Acaba de retirar su apoyo (una sola vez) | Retiraste tu apoyo. | **Apoyar esta propuesta** | Igual que "No la apoya". |
+
+**Sin sesión:** "Para apoyar esta propuesta o crear una vinculada, ingresá con tu identidad anónima o registrate." (H-1)
+
+### Confirmación del retiro — ¿Retirar tu apoyo?
+
+Confirmación de H-8. Dar apoyo no pide confirmación.
+
+La propuesta va a tener un apoyo menos en el conteo público. Podés volver a apoyarla cuando quieras.
+
+**Botones:** Retirar mi apoyo / Cancelar
+
+## Propuestas retiradas
+
+Textos de los avisos de retiro, que no se mezclan con las propuestas (P-0033). El texto del aviso mismo es el de su causal (sección siguiente).
+
+**Total en el listado**, junto al conteo de propuestas: "1 propuesta retirada por causal legal" o "{n} propuestas retiradas por causal legal", que lleva a la vista de retiros. Si no hay ninguna: "Ninguna propuesta retirada".
+
+### Vista de retiros — Propuestas retiradas
+
+Una propuesta solo puede retirarse por las causales legales de los términos y condiciones. En su lugar queda un aviso con la causal.
+
+**Conteo:** "1 propuesta retirada" o "{n} propuestas retiradas". Cada aviso se lista con su número, su título y "Retirada el {fecha}".
+
+**Si no hay ninguna:** "Ninguna propuesta fue retirada".
+
+### Aviso de retiro
+
+**Ficha:** "Número" y "Retirada", con la fecha del retiro. No muestra apoyos, relevancia ni señales, ni ninguna acción o invitación a ingresar.
+
+**Vínculos:** "Propuestas que la mencionan". En la lista de vínculos de una propuesta, un aviso de retiro lleva "Retirada" en lugar de su cantidad de apoyos.
 
 ## Catálogo de causales de retiro por defecto
 

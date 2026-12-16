@@ -13,6 +13,8 @@ interface PropsListado {
   listado: Listado | null;
   /** Pseudónimo para el mensaje de bienvenida, que se muestra una sola vez (P-0028). */
   bienvenida?: string | undefined;
+  /** Cantidad de propuestas retiradas, que el listado muestra siempre (P-0033); null si no se pudo cargar. */
+  retiradas: number | null;
 }
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
@@ -38,6 +40,19 @@ function AccionDelEncabezado({ contexto }: { contexto: ContextoDeVista }) {
     <p class="accion invitacion">
       Para crear y apoyar propuestas, <a href="/ingresar">ingresá con tu identidad anónima</a> o{' '}
       <a href={contexto.urlEmisor}>registrate</a>.
+    </p>
+  );
+}
+
+/**
+ * Total de retiros (P-0033): los avisos de retiro no se mezclan con las propuestas, pero su
+ * cantidad queda siempre a la vista y lleva a la vista de retiros.
+ */
+function TotalDeRetiros({ retiradas }: { retiradas: number }) {
+  if (retiradas === 0) return <p class="retiros">Ninguna propuesta retirada</p>;
+  return (
+    <p class="retiros">
+      <a href="/retiros">{plural(retiradas, 'propuesta retirada', 'propuestas retiradas')} por causal legal</a>
     </p>
   );
 }
@@ -85,8 +100,9 @@ function SelectorDeOrden({ orden }: { orden: Orden }) {
   );
 }
 
-function Resultados({ orden, listado, contexto }: { orden: Orden; listado: Listado | null; contexto: ContextoDeVista }) {
-  if (listado === null) {
+function Resultados(props: { orden: Orden; listado: Listado | null; retiradas: number | null; contexto: ContextoDeVista }) {
+  const { orden, listado, retiradas, contexto } = props;
+  if (listado === null || retiradas === null) {
     // H-7 (abierto): los textos de los fallos de P-0022 no están redactados; este es provisorio.
     return (
       <section class="resultados" aria-labelledby="t-res">
@@ -104,6 +120,7 @@ function Resultados({ orden, listado, contexto }: { orden: Orden; listado: Lista
         <div class="estado">
           <h2 id="t-res">Todavía no hay propuestas</h2>
           <p>Cuando alguien publique una propuesta, va a aparecer en este listado.</p>
+          {retiradas > 0 ? <TotalDeRetiros retiradas={retiradas} /> : null}
           {contexto.sesion ? (
             <p>
               <a href="/propuestas/nueva">Crear la primera propuesta</a>
@@ -132,7 +149,10 @@ function Resultados({ orden, listado, contexto }: { orden: Orden; listado: Lista
   return (
     <section class="resultados" aria-labelledby="t-res">
       <div class="barra-resultados">
-        <h2 id="t-res">{plural(listado.total, 'propuesta', 'propuestas')}</h2>
+        <div class="barra-total">
+          <h2 id="t-res">{plural(listado.total, 'propuesta', 'propuestas')}</h2>
+          <TotalDeRetiros retiradas={retiradas} />
+        </div>
         <SelectorDeOrden orden={orden} />
       </div>
       <div id="ranking">
@@ -191,7 +211,7 @@ function Resultados({ orden, listado, contexto }: { orden: Orden; listado: Lista
   );
 }
 
-export function PaginaListado({ contexto, orden, listado, bienvenida }: PropsListado) {
+export function PaginaListado({ contexto, orden, listado, bienvenida, retiradas }: PropsListado) {
   return (
     <Pagina
       {...contexto}
@@ -217,7 +237,7 @@ export function PaginaListado({ contexto, orden, listado, bienvenida }: PropsLis
         </p>
         <AccionDelEncabezado contexto={contexto} />
       </div>
-      <Resultados orden={orden} listado={listado} contexto={contexto} />
+      <Resultados orden={orden} listado={listado} retiradas={retiradas} contexto={contexto} />
     </Pagina>
   );
 }

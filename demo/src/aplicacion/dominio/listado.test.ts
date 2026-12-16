@@ -9,7 +9,6 @@ const fila = (id: string, dias: number, apoyos: number, enVentana = 0): FilaDelL
   id,
   titulo: `Propuesta ${id}`,
   fecha_publicacion: new Date(AHORA.getTime() - dias * MS_POR_DIA),
-  retirada_por: null,
   apoyos,
   apoyos_en_ventana: enVentana,
 });

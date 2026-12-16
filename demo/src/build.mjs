@@ -19,6 +19,7 @@ await build({
     orden: 'aplicacion/cliente/orden.ts',
     frase: 'aplicacion/cliente/frase.ts',
     sesion: 'aplicacion/cliente/sesion.ts',
+    confirmacion: 'aplicacion/cliente/confirmacion.ts',
   },
   outdir: 'dist/estaticos/aplicacion/js',
   bundle: true,

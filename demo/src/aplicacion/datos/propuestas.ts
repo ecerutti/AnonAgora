@@ -156,6 +156,30 @@ export async function apoyar(
   if (resultado.numInsertedOrUpdatedRows === 0n) throw new RechazoDePropuesta('apoyo_repetido');
 }
 
+/**
+ * Retira el apoyo del ciudadano (P-0012, P-0029): elimina la fila de su etiqueta, sin dejar
+ * ningún registro del retiro. Devuelve si había un apoyo para retirar. Solo escribe la tabla
+ * de apoyos (P-0030, Decisión 3).
+ */
+export async function retirarApoyo(base: Base, claveDeApoyos: Buffer, propuestaId: string): Promise<boolean> {
+  const resultado = await base
+    .deleteFrom('apoyos')
+    .where('etiqueta', '=', etiquetaDeApoyo(claveDeApoyos, propuestaId))
+    .where('propuesta_id', '=', propuestaId)
+    .executeTakeFirst();
+  return resultado.numDeletedRows > 0n;
+}
+
+/** Si el ciudadano apoya la propuesta: busca la etiqueta que calcula con su clave (P-0029). */
+export async function apoyaLaPropuesta(base: Base, claveDeApoyos: Buffer, propuestaId: string): Promise<boolean> {
+  const fila = await base
+    .selectFrom('apoyos')
+    .select('propuesta_id')
+    .where('etiqueta', '=', etiquetaDeApoyo(claveDeApoyos, propuestaId))
+    .executeTakeFirst();
+  return fila !== undefined;
+}
+
 export async function cantidadDePropuestas(base: Base): Promise<number> {
   const { cantidad } = await base
     .selectFrom('propuestas')
@@ -164,25 +188,29 @@ export async function cantidadDePropuestas(base: Base): Promise<number> {
   return cantidad;
 }
 
+/**
+ * Acceso único a las propuestas vigentes (P-0033): las que no tienen causal de retiro
+ * registrada. Toda función de participación (listado, ranking, señales, búsqueda, filtros)
+ * parte de acá, para que un aviso de retiro nunca se trate como una propuesta.
+ */
+const propuestasVigentes = (base: Base) => base.selectFrom('propuestas as p').where('p.retirada_por', 'is', null);
+
 export interface FilaDelListado {
   id: string;
   titulo: string;
   fecha_publicacion: Date;
-  retirada_por: string | null;
   apoyos: number;
   apoyos_en_ventana: number;
 }
 
-/** Todas las propuestas con sus conteos: el ranking necesita el conjunto completo. */
+/** Las propuestas vigentes con sus conteos: el ranking necesita el conjunto completo. */
 export async function propuestasConConteos(base: Base, inicioDeVentana: Date): Promise<FilaDelListado[]> {
-  return base
-    .selectFrom('propuestas as p')
+  return propuestasVigentes(base)
     .leftJoin('apoyos as a', 'a.propuesta_id', 'p.id')
     .select([
       'p.id',
       'p.titulo',
       'p.fecha_publicacion',
-      'p.retirada_por',
       sql<number>`count(a.etiqueta)`.as('apoyos'),
       sql<number>`count(a.etiqueta) filter (where a.hora >= ${inicioDeVentana})`.as('apoyos_en_ventana'),
     ])
@@ -190,10 +218,49 @@ export async function propuestasConConteos(base: Base, inicioDeVentana: Date): P
     .execute();
 }
 
-/** Cuerpo de una propuesta, o undefined si no existe. */
-export async function cuerpoDePropuesta(base: Base, id: string): Promise<string | undefined> {
-  const fila = await base.selectFrom('propuestas').select('cuerpo').where('id', '=', id).executeTakeFirst();
-  return fila?.cuerpo;
+/** Un aviso de retiro (P-0033): su número, el título con la causal y la fecha del retiro. */
+export interface FilaDeRetiro {
+  id: string;
+  titulo: string;
+  fechaRetiro: Date;
+}
+
+/** Los avisos de retiro, del más reciente al más antiguo. */
+export async function propuestasRetiradas(base: Base): Promise<FilaDeRetiro[]> {
+  const filas = await base
+    .selectFrom('propuestas')
+    .select(['id', 'titulo', 'fecha_publicacion'])
+    .where('retirada_por', 'is not', null)
+    .orderBy('fecha_publicacion', 'desc')
+    .orderBy('id')
+    .execute();
+  return filas.map((f) => ({ id: f.id, titulo: f.titulo, fechaRetiro: f.fecha_publicacion }));
+}
+
+/** Cantidad de propuestas retiradas: el listado la muestra siempre (P-0033). */
+export async function cantidadDeRetiros(base: Base): Promise<number> {
+  const { cantidad } = await base
+    .selectFrom('propuestas')
+    .select((eb) => eb.fn.countAll<number>().as('cantidad'))
+    .where('retirada_por', 'is not', null)
+    .executeTakeFirstOrThrow();
+  return cantidad;
+}
+
+/**
+ * Título, cuerpo y fecha de una propuesta, y si fue retirada, o undefined si no existe. En un
+ * aviso de retiro, título y cuerpo son los textos de la causal y la fecha es la del retiro.
+ */
+export async function datosDePropuesta(
+  base: Base,
+  id: string,
+): Promise<{ titulo: string; cuerpo: string; fecha: Date; retirada: boolean } | undefined> {
+  const fila = await base
+    .selectFrom('propuestas')
+    .select(['titulo', 'cuerpo', 'fecha_publicacion', 'retirada_por'])
+    .where('id', '=', id)
+    .executeTakeFirst();
+  return fila && { titulo: fila.titulo, cuerpo: fila.cuerpo, fecha: fila.fecha_publicacion, retirada: fila.retirada_por !== null };
 }
 
 /** Vínculos de una propuesta: las que menciona (salientes) y las que la mencionan (entrantes). */

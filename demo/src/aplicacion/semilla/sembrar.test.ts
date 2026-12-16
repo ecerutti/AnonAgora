@@ -4,7 +4,7 @@ import { MS_POR_HORA, RelojManual } from '../../comun/reloj';
 import { horaDeApoyo } from '../dominio/apoyos';
 import { LIMITES_DE_PROPUESTA, PARAMETROS_DEL_RANKING } from '../dominio/parametros';
 import { clasificar, inicioDeVentanaDeTendencia } from '../dominio/ranking';
-import { cantidadDePropuestas, propuestasConConteos } from '../datos/propuestas';
+import { cantidadDePropuestas, cantidadDeRetiros, datosDePropuesta, propuestasConConteos, propuestasRetiradas } from '../datos/propuestas';
 import { conBaseDePrueba, hayBaseDePrueba } from '../../comun/prueba_base';
 import { migracionesAplicacion } from '../migraciones';
 import type { TablasAplicacion } from '../esquema';
@@ -71,12 +71,17 @@ describe.skipIf(!hayBaseDePrueba)('siembra completa sobre PostgreSQL', () => {
       expect(filas.reduce((s, f) => s + f.apoyos, 0)).toBe(3294);
       expect(filas.reduce((s, f) => s + f.apoyos_en_ventana, 0)).toBe(205);
 
-      // El tombstone de S17 (P-0023): título y cuerpo de la causal, cero apoyos, fecha del retiro.
-      const s17 = filas.find((f) => f.id === '3MRT')!;
-      expect(s17.titulo).toBe('Propuesta removida por orden judicial');
-      expect(s17.retirada_por).toBe('orden_judicial');
-      expect(s17.apoyos).toBe(0);
-      expect((CARGA.getTime() - s17.fecha_publicacion.getTime()) / 86_400_000).toBe(20);
+      // El aviso de retiro de S17 (P-0023): título y cuerpo de la causal, sin apoyos, con la
+      // fecha del retiro, y fuera de las propuestas vigentes (P-0033).
+      expect(filas).toHaveLength(39);
+      expect(filas.find((f) => f.id === '3MRT')).toBeUndefined();
+      expect(await cantidadDeRetiros(base)).toBe(1);
+      const [s17] = await propuestasRetiradas(base);
+      expect(s17!.id).toBe('3MRT');
+      expect(s17!.titulo).toBe('Propuesta removida por orden judicial');
+      expect((CARGA.getTime() - s17!.fechaRetiro.getTime()) / 86_400_000).toBe(20);
+      expect((await datosDePropuesta(base, '3MRT'))!.retirada).toBe(true);
+      expect(await base.selectFrom('apoyos').select('etiqueta').where('propuesta_id', '=', '3MRT').execute()).toEqual([]);
       // El vínculo entrante de S21 se mantiene.
       const entrantes = await base.selectFrom('vinculos').selectAll().where('destino', '=', '3MRT').execute();
       expect(entrantes).toEqual([{ origen: 'T8HC', destino: '3MRT' }]);

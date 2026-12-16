@@ -35,6 +35,7 @@
   --color-debug: oklch(37.3% 0.141 26); --color-simulacion: oklch(86% 0.13 85);
   --color-on-dark: oklch(99.5% 0.002 258); --color-on-dark-2: oklch(92% 0.006 258);
   --shadow-pop: 0 12px 32px oklch(20.8% 0.015 262 / 0.18);
+  --color-velo: oklch(20.8% 0.015 262 / 0.4);
   --ancho: 76rem; --control: 40px; --radius-control: 6px;
 }
 
@@ -149,6 +150,15 @@ input:hover, select:hover { border-color: var(--color-ink-2); }
 .info:active { background: var(--color-rule); }
 .tip { max-width: min(26rem, calc(100vw - 2 * var(--space-md))); border: 0; border-radius: var(--radius-card); padding: var(--space-md) var(--space-lg); background: var(--color-paper-3); color: var(--color-ink); box-shadow: var(--shadow-pop); }
 .tip p + p { margin-top: var(--space-sm); }
+
+/* Diálogo de confirmación (H-3 y H-8): modal nativo; Escape cancela */
+.dialogo { width: 100%; max-width: min(28rem, calc(100% - 2 * var(--space-md))); border: 0; border-radius: var(--radius-card); padding: var(--space-lg); background: var(--color-paper-3); color: var(--color-ink); box-shadow: var(--shadow-pop); }
+.dialogo::backdrop { background: var(--color-velo); }
+.dialogo h2 { font-size: var(--text-lg); }
+.dialogo p { margin-top: var(--space-sm); }
+.dialogo-acciones { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-lg); }
+.dialogo-acciones form { margin: 0; }
+.dialogo-acciones .boton { min-height: 44px; }
 
 /* Pie */
 .pie { border-top: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-3); font-size: var(--text-sm); }
