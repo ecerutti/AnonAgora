@@ -305,20 +305,12 @@ describe.skipIf(!hayBaseDePrueba)('sesión (F-AP-03, P-0027, P-0028)', () => {
       expect((await pestana.pedir('/terminos')).texto).toContain('js/sesion.js');
     }));
 
-  it('crear propuestas, que todavía no existe, lo dice', () =>
-    conBase(async (base) => {
-      const entorno = armarAplicacion(base);
-      const pestana = navegador(entorno.app);
-      await registrarse(base, entorno, pestana);
-      expect((await pestana.pedir('/propuestas/nueva')).texto).toContain('Crear propuestas todavía no está disponible');
-    }));
-
   it('los pedidos que cambian algo se rechazan si vienen de otro sitio, salvo la llegada del ticket', () =>
     conBase(async (base) => {
       const entorno = armarAplicacion(base);
       const pestana = navegador(entorno.app);
       await registrarse(base, entorno, pestana);
-      for (const ruta of ['/salir', '/ingresar', '/mi-identidad', '/tutorial', '/terminos/aceptar', '/sesion/actividad', '/registro/frase']) {
+      for (const ruta of ['/salir', '/ingresar', '/mi-identidad', '/tutorial', '/terminos/aceptar', '/sesion/actividad', '/registro/frase', '/propuestas/nueva']) {
         const respuesta = await pestana.pedir(ruta, {}, { sitio: 'same-site' });
         expect(respuesta.estado, ruta).toBe(403);
       }

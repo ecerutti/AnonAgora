@@ -149,18 +149,3 @@ export function PaginaMiIdentidad({ contexto, pseudonimo }: { contexto: Contexto
     </Pagina>
   );
 }
-
-/** Función con sesión que la demo todavía no tiene: crear propuestas. */
-export function PaginaNoDisponible({ contexto }: { contexto: ContextoDeVista }) {
-  return (
-    <Pagina {...contexto} titulo="Todavía no disponible" seccion="nueva">
-      <section class="panel paso" aria-labelledby="t-paso">
-        <h1 id="t-paso">Crear propuestas todavía no está disponible</h1>
-        <p>Esta parte de la demostración se está construyendo. Por ahora podés recorrer las propuestas publicadas.</p>
-        <p class="paso-acciones">
-          <a href="/">Ir a las propuestas</a>
-        </p>
-      </section>
-    </Pagina>
-  );
-}

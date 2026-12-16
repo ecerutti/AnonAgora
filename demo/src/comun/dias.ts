@@ -1,5 +1,5 @@
 // Días del calendario en la zona horaria del despliegue. El emisor trabaja con días, nunca
-// con horas: la fecha de emisión tiene granularidad de día (P-0015, P-0031).
+// con horas (P-0015, P-0031), y la aplicación registra el cupo por día (P-0030).
 
 const formatos = new Map<string, Intl.DateTimeFormat>();
 
@@ -27,4 +27,9 @@ export function sumarMeses(dia: string, meses: number): string {
   const ultimo = new Date(Date.UTC(destino.getUTCFullYear(), destino.getUTCMonth() + 1, 0)).getUTCDate();
   destino.setUTCDate(Math.min(numero, ultimo));
   return destino.toISOString().slice(0, 10);
+}
+
+/** El día que está `dias` días después de `dia` (antes, si es negativo). */
+export function sumarDias(dia: string, dias: number): string {
+  return new Date(aUtc(dia) + dias * 86_400_000).toISOString().slice(0, 10);
 }

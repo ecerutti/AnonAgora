@@ -17,7 +17,7 @@ import {
 } from '../../comun/canal/protocolo';
 import type { Reloj } from '../../comun/reloj';
 import { coolDownVigente, finDelCoolDown } from './cool_down';
-import { diaEn } from './dias';
+import { diaEn } from '../../comun/dias';
 import type { RegistroDeEmisiones } from './emisiones';
 import { derivarAnonId, derivarAnonSeed, nuevoIdDeFlujo } from './identificadores';
 import type { EmisionesPendientes } from './pendientes';

@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { coolDownVigente, finDelCoolDown } from './cool_down';
 import { formatearCuil, generarCuilFicticio, leerCuilFicticio } from './cuil';
-import { diaEn, diasEntre, sumarMeses } from './dias';
+import { diaEn, diasEntre, sumarMeses } from '../../comun/dias';
 import { derivarAnonId, derivarAnonSeed, leerSaltDelSistema, nuevoIdDeFlujo } from './identificadores';
 
 describe('identificadores', () => {

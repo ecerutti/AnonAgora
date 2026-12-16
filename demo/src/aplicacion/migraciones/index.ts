@@ -71,4 +71,18 @@ export const migracionesAplicacion: Record<string, Migration> = {
         .execute();
     },
   },
+  '0004_cupo': {
+    async up(base: Kysely<any>) {
+      // Consumo del cupo de propuestas (P-0030, Decisión 1): `{etiqueta, día}`, sin
+      // identificadores secuenciales, marcas de tiempo ni ningún otro campo. La etiqueta es
+      // única: dos publicaciones simultáneas de la misma identidad no pueden tomar la misma
+      // posición del día.
+      await base.schema
+        .createTable('cupo')
+        .addColumn('etiqueta', 'bytea', (c) => c.primaryKey())
+        .addColumn('dia', 'date', (c) => c.notNull())
+        .execute();
+      await base.schema.createIndex('cupo_dia').on('cupo').column('dia').execute();
+    },
+  },
 };

@@ -1,7 +1,6 @@
-// Configuración de la aplicación destino. Recibe solo sus variables (DI-0002): la clave de la
-// API de moderación se agrega con el revisor de lenguaje.
+// Configuración de la aplicación destino. Recibe solo sus variables (DI-0002).
 import { leerConfiguracionDelCanal, type ConfiguracionDelCanal } from '../comun/canal/configuracion';
-import { booleano, entero, enteroPositivo, opcional, requerida } from '../comun/entorno';
+import { booleano, entero, enteroPositivo, opcional, requerida, zonaHoraria } from '../comun/entorno';
 
 /** Puerto en el que la aplicación atiende el protocolo de emisión, si no se configura otro. */
 export const PUERTO_DEL_PROTOCOLO_APLICACION = 3443;
@@ -30,6 +29,10 @@ export interface ConfiguracionAplicacion {
   notificacionDeActividadMinutos: number;
   /** Ventana de reintentos de la confirmación al emisor, en minutos (P-0026). */
   ventanaDeConfirmacionMinutos: number;
+  /** Clave de la API de moderación del revisor de lenguaje (P-0011), secreta. */
+  revisorClaveApi: string;
+  /** Zona horaria del despliegue: define cuándo cambia el día del cupo (P-0030). */
+  zonaHoraria: string;
   directorioRegistros: string;
   retencionRegistrosDias: number;
   /** Cargar los datos iniciales al arrancar si la base no tiene propuestas (DI-0003). */
@@ -57,6 +60,8 @@ export function leerConfiguracionAplicacion(): ConfiguracionAplicacion {
     expiracionSesionMinutos: enteroPositivo('EXPIRACION_SESION_MINUTOS', 60),
     notificacionDeActividadMinutos: enteroPositivo('NOTIFICACION_DE_ACTIVIDAD_MINUTOS', 5),
     ventanaDeConfirmacionMinutos: enteroPositivo('VENTANA_DE_CONFIRMACION_MINUTOS', 10),
+    revisorClaveApi: requerida('REVISOR_CLAVE_API'),
+    zonaHoraria: zonaHoraria('ZONA_HORARIA', 'America/Argentina/Buenos_Aires'),
     directorioRegistros: opcional('DIRECTORIO_REGISTROS', 'registros'),
     retencionRegistrosDias: entero('RETENCION_REGISTROS_DIAS', 7),
     sembrarAlArrancar: booleano('SEMBRAR_AL_ARRANCAR', false),

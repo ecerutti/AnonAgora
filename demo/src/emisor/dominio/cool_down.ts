@@ -1,6 +1,6 @@
 // Cool-down entre emisiones sucesivas (P-0015): una persona puede pedir una identidad nueva
 // cuando pasó el período de cool-down desde su emisión anterior.
-import { sumarMeses } from './dias';
+import { sumarMeses } from '../../comun/dias';
 
 /** Día a partir del cual puede pedirse una identidad nueva. */
 export function finDelCoolDown(fechaDeEmision: string, meses: number): string {

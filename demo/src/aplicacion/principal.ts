@@ -8,11 +8,14 @@ import { aLoSumoUnaVezPorMinuto, atenderElProtocolo, crearAppDelCanal } from '..
 import { crearBase } from '../comun/base_de_datos';
 import { migrar } from '../comun/migraciones';
 import { describirError } from '../comun/registro';
+import { diaEn } from '../comun/dias';
 import { MS_POR_HORA, relojDelSistema } from '../comun/reloj';
 import { leerConfiguracionAplicacion } from './configuracion';
 import { reintentosDeConfirmacion } from './dominio/confirmacion';
+import { purgarCupoVencido } from './datos/cupo';
 import { Credenciales } from './dominio/credencial';
-import { LIMITES_DE_PROPUESTA, PARAMETROS_DEL_RANKING } from './dominio/parametros';
+import { CUPO_ANUAL, LIMITES_DE_PROPUESTA, PARAMETROS_DEL_RANKING, UMBRALES_DEL_REVISOR } from './dominio/parametros';
+import { crearRevisorOpenAI } from './dominio/revisor';
 import { ESQUEMA_APLICACION, type TablasAplicacion } from './esquema';
 import { migracionesAplicacion } from './migraciones';
 import { purgarReservasVencidas } from './dominio/reservas';
@@ -67,7 +70,18 @@ const app = crearServidorAplicacion({
   minimosDeLaFrase: { palabras: configuracion.fraseMinPalabras, caracteres: configuracion.fraseMinCaracteres },
   tcVersion: String(TEXTOS_DEL_DESPLIEGUE.tcVersion),
   notificacionDeActividadMs: configuracion.notificacionDeActividadMinutos * 60_000,
+  revisor: crearRevisorOpenAI({ clave: configuracion.revisorClaveApi, umbrales: UMBRALES_DEL_REVISOR }),
+  cupoAnual: CUPO_ANUAL,
+  zonaHoraria: configuracion.zonaHoraria,
 });
+
+// Las etiquetas de cupo de más de 365 días se eliminan (P-0030, Decisión 1).
+const purgarCupo = () =>
+  purgarCupoVencido(base, diaEn(configuracion.zonaHoraria, relojDelSistema.ahora())).catch((error) =>
+    registro.registrar('error_interno', { origen: 'cupo', ...describirError(error) }),
+  );
+void purgarCupo();
+setInterval(purgarCupo, MS_POR_HORA).unref();
 
 const servidor = serve({ fetch: app.fetch, port: configuracion.puerto }, (info) => {
   // La salida estándar solo lleva el arranque y la detención (DI-0002).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderizarCuerpo } from './cuerpo';
+import { renderizarCuerpo, textoPlanoDelCuerpo } from './cuerpo';
 
 describe('cuerpo de una propuesta', () => {
   it('escapa el HTML del texto', () => {
@@ -39,5 +39,20 @@ describe('cuerpo de una propuesta', () => {
     expect(html).toContain('<strong>a</strong>');
     expect(html).toContain('<s>b</s>');
     expect(html).toContain('<ol>');
+  });
+});
+
+describe('texto plano del cuerpo, para el revisor de lenguaje (P-0018)', () => {
+  it('quita las marcas de Markdown y deja cada bloque en su línea', () => {
+    const texto = textoPlanoDelCuerpo(
+      '## Un **subtítulo**\n\nUn párrafo con _énfasis_\ny `código`.\n\n- uno\n- dos\n\n> una cita\n\n```\nbloque\n```',
+    );
+    expect(texto).toBe('Un subtítulo\nUn párrafo con énfasis y código.\nuno\ndos\nuna cita\nbloque');
+  });
+
+  it('conserva las direcciones y el texto de los enlaces, que se muestran como texto', () => {
+    expect(textoPlanoDelCuerpo('Ver [la ley](https://e.example.org/ley) y https://e.example.org/x')).toBe(
+      'Ver [la ley](https://e.example.org/ley) y https://e.example.org/x',
+    );
   });
 });

@@ -19,6 +19,9 @@ services:
       CANAL_CLAVE_PRIVADA: ${CANAL_CLAVE_PRIVADA:?Falta CANAL_CLAVE_PRIVADA}
       CANAL_CERTIFICADO: ${CANAL_CERTIFICADO:?Falta CANAL_CERTIFICADO}
       CANAL_CERTIFICADOS_EMISOR: ${CANAL_CERTIFICADOS_EMISOR:?Falta CANAL_CERTIFICADOS_EMISOR}
+      # Clave de la API de moderación del revisor de lenguaje (P-0011), secreta. Sin ella la
+      # aplicación no arranca: crear propuestas fallaría siempre (P-0022, fail-closed).
+      REVISOR_CLAVE_API: ${REVISOR_CLAVE_API:?Falta REVISOR_CLAVE_API}
     expose: ["3000"]
     healthcheck:
       test: ["CMD", "node", "dist/salud.js"]

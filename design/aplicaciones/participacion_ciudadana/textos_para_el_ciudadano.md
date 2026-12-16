@@ -18,6 +18,8 @@ Este documento especifica los textos que la aplicación de participación ciudad
 | `{cupo_anual}` | Propuestas por ciudadano cada 365 días (default 2) | P-0017 |
 | `{cooldown}` | Plazo mínimo entre identidades de una misma persona (default 6 meses) | P-0015 |
 | `{expiracion_sesion}` | Inactividad que cierra la sesión (default 1 hora) | P-0005 |
+| `{largo_titulo}`, `{largo_cuerpo}` | Largo máximo del título y del cuerpo de una propuesta (default 200 y 20.000 caracteres) | P-0018 |
+| `{maximo_vinculos}` | Propuestas que puede mencionar una propuesta (default 10) | `vinculacion_de_propuestas.md` |
 | `{proveedor_revisor}` | Servicio externo del revisor de lenguaje | P-0011 |
 | `{retencion_proveedor_revisor}` | Cuánto conserva ese servicio los textos recibidos | P-0011 |
 | `{retencion_logs}` | Retención de los registros técnicos (default 7 días) | P-0020 |
@@ -352,6 +354,93 @@ Confirmación de H-8. Dar apoyo no pide confirmación.
 La propuesta va a tener un apoyo menos en el conteo público. Podés volver a apoyarla cuando quieras.
 
 **Botones:** Retirar mi apoyo / Cancelar
+
+## Creación de propuestas
+
+Textos del flujo de creación (F-AP-08). Si `{cupo_anual}` es 0 (sin límite), se omiten las frases que mencionan los lugares. Con `{cupo_anual}` en 1, las frases pasan al singular ("tu lugar").
+
+### Cupo agotado — Ya usaste tus {cupo_anual} lugares para publicar
+
+Se muestra en lugar del editor cuando no quedan lugares (F-AP-08, paso 1; P-0017).
+
+Podés publicar hasta {cupo_anual} propuestas cada 365 días. Cada propuesta ocupa un lugar durante 365 días desde que la publicaste.
+
+- Un lugar se libera el {fecha}. *(una línea por lugar ocupado)*
+
+Mientras tanto, podés apoyar las propuestas que ya existen.
+
+**Enlace:** Volver a las propuestas (o "Volver a la propuesta", si se entró desde una)
+
+### Recordatorio — Antes de crear una propuesta
+
+Solo al entrar desde el listado o la barra superior, no desde una propuesta (F-AP-08, paso 2).
+
+Buscá si alguien ya planteó algo parecido. Muchas veces la mejor forma de participar es sumar tu apoyo a una propuesta que ya existe.
+
+Podés publicar hasta {cupo_anual} propuestas cada 365 días. *(Si ya usó alguno: "Te quedan {n} lugares." o "Te queda 1 lugar.")*
+
+**Botón y enlace:** Escribir mi propuesta / Buscar entre las propuestas
+
+### Editor — Nueva propuesta
+
+Tu propuesta se publica **sin autor**: no muestra tu identidad anónima ni ningún dato tuyo. Una vez publicada no se puede editar ni borrar.
+
+**Nota del cupo:** "Esta propuesta va a ocupar uno de los {n} lugares que te quedan para publicar, durante 365 días." Con un solo lugar disponible: "Esta propuesta va a ocupar el último lugar que te queda para publicar, durante 365 días."
+
+| Campo | Ayuda |
+|---|---|
+| Título | Hasta {largo_titulo} caracteres. Que se entienda de qué trata. |
+| Texto de la propuesta | Hasta {largo_cuerpo} caracteres. Las direcciones web se muestran como texto, sin enlace. *(Solo sin JavaScript, cuando no hay editor visual:)* Para dar formato, escribí ## al comienzo de un subtítulo, \*\*negrita\*\*, \_cursiva\_, un guion al comienzo de cada elemento de una lista y > al comienzo de una cita. |
+| Propuestas que mencionás (opcional) | Números de otras propuestas, separados por espacios o comas, como #8KF2. Hasta {maximo_vinculos}. |
+
+**Barra de formato:** botones con ícono, cuyo nombre (para lectores de pantalla y como texto emergente) es Subtítulo, Negrita, Cursiva, Lista, Lista numerada y Cita. El texto emergente del primero es "Subtítulo: convierte la línea entera".
+
+Al revisarla, un revisor automático controla el lenguaje, no las ideas. Para eso, el texto se envía a {proveedor_revisor}, sin ningún dato de tu identidad. Si está bien, vas a ver cómo queda antes de publicarla.
+
+**Botón y enlace:** Revisar la propuesta / Cancelar. Mientras el servidor revisa, el botón dice "Revisando el lenguaje…".
+
+**Errores de los campos:**
+
+| Caso | Texto |
+|---|---|
+| Título vacío | Escribí un título. |
+| Título largo | El título puede tener hasta {largo_titulo} caracteres y tiene {n}. |
+| Texto vacío | Escribí el texto de la propuesta. |
+| Texto largo | El texto puede tener hasta {largo_cuerpo} caracteres y tiene {n}. |
+| Algo que no es un número | “{texto}” no es un número de propuesta. Los números tienen cuatro caracteres, como #8KF2. |
+| Demasiados vínculos | Podés mencionar hasta {maximo_vinculos} propuestas. |
+| Número inexistente | No existe ninguna propuesta con el número #{id}. *(con varios: "No existen propuestas con los números …")* |
+| Propuesta retirada (P-0033) | La propuesta #{id} fue retirada y no se puede mencionar. *(con varias: "Las propuestas … fueron retiradas y no se pueden mencionar.")* |
+
+### Vista previa — Revisá tu propuesta antes de publicarla
+
+Se muestra cuando el revisor aprobó el texto.
+
+El revisor de lenguaje no encontró problemas. Así se va a ver; una vez publicada no se puede editar ni borrar.
+
+*(la propuesta como va a quedar, con "Propuestas que menciona" y el título de cada una, y la nota del cupo)*
+
+**Botones:** Publicar la propuesta / Seguir editando. Mientras el servidor publica, el primero dice "Publicando…".
+
+### Rechazo del revisor — Revisá el lenguaje de tu propuesta
+
+Texto de P-0011. Vuelve al editor con el texto como estaba.
+
+Tu propuesta es importante. Para que pueda ser publicada y leída correctamente por otros ciudadanos y autoridades, por favor revisá y corregí el uso de lenguaje ofensivo o inapropiado detectado.
+
+*Aspecto a revisar: {aspecto}* (con varios: "Aspectos a revisar: {aspecto}; {aspecto}"). Los aspectos son los de P-0011: "Lenguaje agresivo o amenazante", "Lenguaje discriminatorio", "Contenido que promueve o describe violencia" e "Instrucciones para actividades ilegales".
+
+### Revisor no disponible — No se pudo revisar tu propuesta
+
+Fallo del revisor agotados los reintentos (P-0022, Decisión 4; H-7). Vuelve al editor con el texto como estaba; el servidor no lo guarda.
+
+El servicio que revisa el lenguaje de las propuestas no está disponible en este momento. Para no perder tu propuesta, copiala y guardala por tu cuenta, y volvé a intentar publicarla en unos minutos.
+
+### Propuesta publicada
+
+En el detalle de la propuesta recién publicada, una sola vez:
+
+**Tu propuesta quedó publicada.** Se muestra sin autor y ya cuenta con tu apoyo. No se puede editar ni borrar.
 
 ## Propuestas retiradas
 

@@ -7,7 +7,7 @@ import { randomInt } from 'node:crypto';
 import type { Kysely } from 'kysely';
 import type { Reloj } from '../../comun/reloj';
 import type { TablasEmisor } from '../esquema';
-import { diaEn, diasEntre } from './dias';
+import { diaEn, diasEntre } from '../../comun/dias';
 
 export interface OpcionesDelRegistroDeEmisiones {
   base: Kysely<TablasEmisor>;

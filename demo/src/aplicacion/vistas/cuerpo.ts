@@ -23,3 +23,28 @@ markdown.core.ruler.push('titulos_desde_h2', (estado) => {
 export function renderizarCuerpo(texto: string): string {
   return markdown.render(texto);
 }
+
+/**
+ * El texto del cuerpo sin las marcas de Markdown, para el revisor de lenguaje (P-0018): el
+ * mismo análisis que lo muestra, de modo que el revisor lee lo que va a leer el público. Cada
+ * bloque (párrafo, título, elemento de una lista, código) va en su propia línea.
+ */
+export function textoPlanoDelCuerpo(texto: string): string {
+  const lineas: string[] = [];
+  for (const token of markdown.parse(texto, {})) {
+    if (token.type === 'inline') {
+      lineas.push(
+        (token.children ?? [])
+          .map((hijo) => {
+            if (hijo.type === 'softbreak') return ' ';
+            if (hijo.type === 'hardbreak') return '\n';
+            return hijo.type === 'text' || hijo.type === 'code_inline' ? hijo.content : '';
+          })
+          .join(''),
+      );
+    } else if (token.type === 'fence' || token.type === 'code_block') {
+      lineas.push(token.content.replace(/\n$/, ''));
+    }
+  }
+  return lineas.filter((l) => l.trim() !== '').join('\n');
+}

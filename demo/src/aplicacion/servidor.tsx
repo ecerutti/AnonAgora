@@ -1,6 +1,6 @@
 // Servidor HTTP de la aplicación destino: listado y detalle de propuestas, términos y
 // condiciones, registro, ingreso y sesión (en `cuenta.tsx`), apoyos (en `apoyos.tsx`),
-// estáticos, chequeo de salud y páginas de estado.
+// creación de propuestas (en `creacion.tsx`), estáticos, chequeo de salud y páginas de estado.
 import { Hono } from 'hono';
 import type { Kysely } from 'kysely';
 import type { ClienteDelCanal, PoliticaDeReintentos } from '../comun/canal/cliente';
@@ -9,6 +9,7 @@ import { describirError, type Registro } from '../comun/registro';
 import type { Reloj } from '../comun/reloj';
 import { html } from '../comun/vistas/Documento';
 import { montarApoyos } from './apoyos';
+import { montarCreacion } from './creacion';
 import { contextoDe, montarCuenta, RUTA_DE_CONTINUACION, type Entorno } from './cuenta';
 import {
   apoyaLaPropuesta,
@@ -21,6 +22,7 @@ import {
 import type { Credenciales } from './dominio/credencial';
 import { armarAviso, armarDetalle } from './dominio/detalle';
 import type { MinimosDeLaFrase } from './dominio/frase';
+import type { Revisor } from './dominio/revisor';
 import { leerIdentificador } from './dominio/identificadores';
 import { armarListado, leerOrden, leerPagina, type Listado } from './dominio/listado';
 import { armarVistaDeRetiros, type VistaDeRetiros } from './dominio/retiros';
@@ -51,6 +53,12 @@ export interface DependenciasAplicacion {
   tcVersion: string;
   /** Intervalo mínimo entre notificaciones de actividad del navegador (P-0027). */
   notificacionDeActividadMs: number;
+  /** Revisor de lenguaje de las propuestas (P-0011). */
+  revisor: Revisor;
+  /** Propuestas por identidad cada 365 días (P-0017); 0 es sin límite. */
+  cupoAnual: number;
+  /** Zona horaria del despliegue: define el día del cupo (P-0030). */
+  zonaHoraria: string;
 }
 
 export function crearServidorAplicacion(dep: DependenciasAplicacion): Hono<Entorno> {
@@ -69,6 +77,8 @@ export function crearServidorAplicacion(dep: DependenciasAplicacion): Hono<Entor
   montarCuenta(app, dep);
   // Dar y retirar apoyos (F-AP-07).
   montarApoyos(app, dep);
+  // Crear propuestas (F-AP-08). Va antes del detalle: `/propuestas/nueva` no es un número.
+  montarCreacion(app, dep);
 
   app.get('/', async (c) => {
     const contexto = contextoDe(c, dep);
@@ -152,8 +162,9 @@ export function crearServidorAplicacion(dep: DependenciasAplicacion): Hono<Entor
         aviso: aviso?.propuestaId === id ? aviso.resultado : undefined,
       };
     }
+    const publicada = c.get('avisoDePublicacion') === id;
     return c.html(
-      html(<PaginaDetalle contexto={contextoDe(c, dep)} detalle={detalle} apoyo={apoyo} />),
+      html(<PaginaDetalle contexto={contextoDe(c, dep)} detalle={detalle} apoyo={apoyo} publicada={publicada} />),
     );
   });
 

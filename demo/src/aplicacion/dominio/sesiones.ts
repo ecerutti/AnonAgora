@@ -30,6 +30,18 @@ export interface SesionDeCiudadano {
    * navegador no guarde qué propuestas apoyó el ciudadano.
    */
   avisoDeApoyo?: { propuestaId: string; resultado: ResultadoDeApoyo };
+  /**
+   * Número de la propuesta que el ciudadano acaba de publicar (F-AP-08, paso 7): el detalle
+   * de esa propuesta lo confirma una sola vez. Viaja en la sesión y no en la dirección, para
+   * que el historial del navegador no guarde qué propuesta escribió.
+   */
+  avisoDePublicacion?: string;
+  /**
+   * Huella (SHA-256) del título y el cuerpo que el revisor de lenguaje acaba de aprobar
+   * (F-AP-08): publicar ese mismo texto no vuelve a llamar al revisor, y publicar otro sí. No
+   * es el borrador, que el servidor no guarda (H-10).
+   */
+  revisionAprobada?: Buffer;
 }
 
 export type ResultadoDeApoyo = 'registrado' | 'retirado';
@@ -40,6 +52,7 @@ function borrarClaves(sesion: Sesion): void {
   if (sesion.tipo !== 'ciudadano') return;
   sesion.claves.claveDeApoyos.fill(0);
   sesion.claves.claveDeCupo.fill(0);
+  sesion.revisionAprobada?.fill(0);
 }
 
 export class Sesiones {

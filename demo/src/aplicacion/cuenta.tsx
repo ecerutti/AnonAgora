@@ -14,7 +14,6 @@ import {
   PaginaCredencialesOlvidadas,
   PaginaIngreso,
   PaginaMiIdentidad,
-  PaginaNoDisponible,
   type AvisoDelIngreso,
 } from './vistas/Ingreso';
 import {
@@ -33,6 +32,8 @@ export type Entorno = {
     idSesion: string | undefined;
     /** Resultado de la última acción sobre un apoyo, retirado de la sesión para este pedido (F-AP-07). */
     avisoDeApoyo?: SesionDeCiudadano['avisoDeApoyo'];
+    /** Propuesta que el ciudadano acaba de publicar, retirada de la sesión para este pedido (F-AP-08). */
+    avisoDePublicacion?: string;
   };
 };
 export type Pedido = Context<Entorno>;
@@ -278,12 +279,6 @@ export function montarCuenta(app: Hono<Entorno>, dep: Dependencias): void {
     const sesion = ciudadanoDe(c);
     if (sesion instanceof Response) return sesion;
     return pagina(c, <PaginaMiIdentidad contexto={contexto(c)} pseudonimo={sesion.pseudonimo} />);
-  });
-
-  // Crear propuestas todavía no existe: su control lleva a un aviso.
-  app.get('/propuestas/nueva', (c) => {
-    const sesion = ciudadanoDe(c);
-    return sesion instanceof Response ? sesion : pagina(c, <PaginaNoDisponible contexto={contexto(c)} />);
   });
 }
 

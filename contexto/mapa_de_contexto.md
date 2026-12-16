@@ -104,14 +104,14 @@ Estados: todos **Activos** salvo donde se indica. La carpeta indica el ámbito; 
 - `design/capa_de_identidad/identity_wordlists.md` + `wordlists/*.txt` — generación de pseudónimos: curación, normalización, espacio de ≈1,5M → ≈33,7M con sufijo.
 - `design/aplicaciones/participacion_ciudadana/protocolo_frase_secreta.md` — algoritmo exacto de normalización (ñ se conserva, puntuación se ignora) y hash `SHA-256("frase-v1:"+…)` de la frase, con vectores de prueba (P-0008, P-0009).
 - `design/aplicaciones/participacion_ciudadana/vinculacion_de_propuestas.md` — vínculos genéricos sin tipo, inmutables, grafo dirigido; derivadas = propuestas comunes con vínculos.
-- `design/aplicaciones/participacion_ciudadana/textos_para_el_ciudadano.md` — textos de plataforma para el ciudadano: registro (3 pantallas), tutorial (6), T&C (10 secciones, parametrizados por despliegue), mensajes del onboarding y causales de retiro por defecto; convenciones de vocabulario.
+- `design/aplicaciones/participacion_ciudadana/textos_para_el_ciudadano.md` — textos de plataforma para el ciudadano: registro (3 pantallas), tutorial (6), T&C (10 secciones, parametrizados por despliegue), mensajes del onboarding, ingreso, apoyos, creación de propuestas, avisos de retiro y causales de retiro por defecto; convenciones de vocabulario.
 
 ### `notas/` — material de trabajo (mantenido por el humano)
 
 - `notas/estado_del_trabajo.md` — **leer antes de modificar el repo**: etapa actual, pendientes, últimas decisiones cerradas.
 - `notas/recordatorios.md` — tareas diferidas por momento de activación (pre-demo, post-plataforma, siempre).
 - `notas/anotaciones_e_ideas_de_trabajo.md` — ideas sin decisión asociada (ej.: exigir apoyo previo a crear propuesta; apoyo desde el listado).
-- `notas/inventario_de_flujos_ui_ux.md` — 10 flujos UI/UX con bifurcaciones y errores + huecos H-1..H-12 (abiertos: H-4, H-5, H-7, H-12).
+- `notas/inventario_de_flujos_ui_ux.md` — 10 flujos UI/UX con bifurcaciones y errores + huecos H-1..H-12 (abiertos: H-7, H-12).
 - `notas/propuesta_guia_de_instalacion.md` — material en gestación para la futura guía de instalación/operación; incluye semántica de cambio de parámetros en caliente.
 
 ### `demo/` e `implementation/`

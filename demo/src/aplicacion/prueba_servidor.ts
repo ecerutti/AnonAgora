@@ -1,5 +1,5 @@
 // Ayuda para probar el servidor de la aplicación: lo arma con un reloj manual, credenciales
-// livianas y un emisor en memoria, y ofrece un navegador mínimo.
+// livianas, un emisor en memoria y un revisor de lenguaje falso, y ofrece un navegador mínimo.
 import type { Hono } from 'hono';
 import type { Kysely } from 'kysely';
 import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
@@ -11,6 +11,7 @@ import { RelojManual } from '../comun/reloj';
 import type { Entorno } from './cuenta';
 import { Credenciales } from './dominio/credencial';
 import { entregar, reservar } from './dominio/reservas';
+import type { Revisor } from './dominio/revisor';
 import { Sesiones } from './dominio/sesiones';
 import type { TablasAplicacion } from './esquema';
 import { crearRegistroAplicacion } from './registro';
@@ -22,7 +23,22 @@ export const HASH = 'aa22c4566651186e83a1bce4f54b76cdf844ce8d766cd38eb81893e0cab
 export const OTRO_HASH = '8c823a8bb07954d9e75110f144f1dac8071e0478dfa8132954cfd434934b7210';
 export const EMISOR = 'https://emisor.example';
 
-export function armarAplicacion(base: Kysely<TablasAplicacion>, opciones: { tcVersion?: string } = {}) {
+/** Revisor falso: aprueba todo, salvo lo que diga `revisar`. Guarda los textos que recibió. */
+export function revisorDePrueba(revisar?: Revisor['revisar']) {
+  const recibidos: { titulo: string; cuerpo: string }[] = [];
+  const revisor: Revisor = {
+    async revisar(propuesta) {
+      recibidos.push(propuesta);
+      return revisar ? revisar(propuesta) : { resultado: 'aprobada' };
+    },
+  };
+  return { revisor, recibidos };
+}
+
+export function armarAplicacion(
+  base: Kysely<TablasAplicacion>,
+  opciones: { tcVersion?: string; revisor?: Revisor; cupoAnual?: number } = {},
+) {
   const reloj = new RelojManual(INICIO);
   const directorio = mkdtempSync(join(tmpdir(), 'aplicacion-'));
   /** Identificadores de flujo que la aplicación le confirmó al emisor. */
@@ -46,6 +62,9 @@ export function armarAplicacion(base: Kysely<TablasAplicacion>, opciones: { tcVe
     minimosDeLaFrase: { palabras: 4, caracteres: 20 },
     tcVersion: opciones.tcVersion ?? '1',
     notificacionDeActividadMs: 5 * MINUTO,
+    revisor: opciones.revisor ?? revisorDePrueba().revisor,
+    cupoAnual: opciones.cupoAnual ?? 2,
+    zonaHoraria: 'America/Argentina/Buenos_Aires',
   });
   const mas = (minutos: number) => reloj.fijar(new Date(reloj.ahora().getTime() + minutos * MINUTO));
   /** Todo lo que la aplicación escribió en sus registros. */

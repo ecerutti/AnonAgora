@@ -1,5 +1,6 @@
 // Parámetros de la aplicación con sus valores por defecto de producción, que la demo usa
 // sin cambios (DP-0002). El operador los ajusta por configuración (P-0024).
+import type { Categoria } from './revisor';
 
 export interface ParametrosDelRanking {
   /** Gravedad del decaimiento temporal (P-0010). */
@@ -41,3 +42,13 @@ export const LIMITES_DE_PROPUESTA: LimitesDePropuesta = { titulo: 200, cuerpo: 2
 
 /** Propuestas por página del listado (maqueta de referencia). */
 export const PROPUESTAS_POR_PAGINA = 10;
+
+/** Propuestas por identidad cada 365 días (P-0017); 0 es sin límite. */
+export const CUPO_ANUAL = 2;
+
+/**
+ * Umbrales propios del revisor de lenguaje por categoría (P-0011, "Consecuencias"): con un
+ * umbral, la categoría cuenta si su puntaje lo alcanza; sin umbral, cuenta la marca de la API.
+ * La demo usa la marca de la API en todas.
+ */
+export const UMBRALES_DEL_REVISOR: Partial<Record<Categoria, number>> = {};

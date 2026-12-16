@@ -1,5 +1,5 @@
 // Tablas del esquema de la aplicación destino. La aplicación no conoce ninguna tabla del
-// emisor. El registro del cupo (P-0030) llega con su flujo.
+// emisor.
 
 export const ESQUEMA_APLICACION = 'participacion';
 
@@ -24,6 +24,18 @@ export interface TablaApoyos {
   etiqueta: Buffer;
   propuesta_id: string;
   hora: Date;
+}
+
+/**
+ * Consumo del cupo de propuestas (P-0030, Decisión 1): `{etiqueta, día}` y ningún otro campo.
+ * La etiqueta se calcula con la clave de cupo del ciudadano sobre el día y la posición de la
+ * publicación, no sobre la propuesta: sin la clave no se sabe de quién es, y ni con la clave
+ * se sabe qué propuesta publicó.
+ */
+export interface TablaCupo {
+  etiqueta: Buffer;
+  /** Día de la publicación en la zona horaria del despliegue, `AAAA-MM-DD`. */
+  dia: string;
 }
 
 /**
@@ -71,6 +83,7 @@ export interface TablasAplicacion {
   propuestas: TablaPropuestas;
   vinculos: TablaVinculos;
   apoyos: TablaApoyos;
+  cupo: TablaCupo;
   reservas: TablaReservas;
   ciudadanos: TablaCiudadanos;
 }

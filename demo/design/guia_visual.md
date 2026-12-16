@@ -67,9 +67,9 @@ Acento del emisor (DP-0003, Decisión 2): grafito. Reemplaza los cuatro tokens d
 
 ### Tipografía
 
-- **Texto:** Atkinson Hyperlegible Next, pesos 400 (texto), 600 (botones, etiquetas, datos) y 700 (títulos y nombre del sitio). No se usan otros pesos.
+- **Texto:** Atkinson Hyperlegible Next, pesos 400 (texto), 600 (botones, etiquetas, datos) y 700 (títulos y nombre del sitio). No se usan otros pesos. La cursiva (400 y 700) se usa solo para el énfasis dentro del cuerpo de una propuesta y del editor.
 - **Números e identificadores:** Atkinson Hyperlegible Mono, pesos 400 y 600. Se usa solo para la relevancia, los apoyos, el número de propuesta (`#7QX4`), el conteo de resultados y los URLs del cuerpo de una propuesta. Las palabras que acompañan a un número ("55 apoyos") van en la tipografía del texto.
-- Ambas se alojan en el servidor de la demo (DI-0004), con `font-display: swap` y sin negritas ni itálicas sintetizadas (`font-synthesis: none`).
+- Ambas se alojan en el servidor de la demo (DI-0004), con `font-display: swap` y sin negritas ni itálicas sintetizadas (`font-synthesis: none`): por eso la cursiva tiene sus propios archivos.
 - **Escala** (razón 1,2): `--text-xs` 0,75rem, `--text-sm` 0,875rem, `--text-md` 1rem, `--text-lg` 1,2rem, `--text-xl` 1,44rem, `--text-2xl` 1,728rem y `--text-3xl` 2,074rem.
 - **Usos:** el título de una propuesta va en `--text-3xl`, el título de una pantalla en `--text-2xl` y los títulos de sección en `--text-lg`. El texto corriente va en `--text-md`, con interlineado 1,5. El cuerpo de una propuesta va en 1,125rem, con interlineado 1,65 y un ancho máximo de 40rem. Las etiquetas y textos secundarios van en `--text-sm`.
 - Los títulos usan `text-wrap: balance`. No hay textos en mayúsculas con espaciado ancho ni etiquetas anunciadoras sobre los títulos.
@@ -192,6 +192,20 @@ Un panel de radio 8px con el título de la propuesta a todo el ancho. Debajo:
 - **URLs:** van como texto plano, no clickeable, en la tipografía de números, sobre `--color-paper`.
 
 **Propuesta retirada (P-0023, P-0033):** usa la misma plantilla, sin color, ícono ni estilo propio. Cambia el contenido que define P-0023: el título "Propuesta removida por <causal>", el texto de la causal como cuerpo, la fecha del retiro y los vínculos entrantes. Como un aviso de retiro no participa (P-0033), la ficha no muestra apoyos, relevancia ni señales, y no hay acciones: ni apoyar ni crear una vinculada.
+
+### Creación de una propuesta (F-AP-08)
+
+- **Recordatorio, cupo agotado y editor** usan el panel de las pantallas de un solo paso (44rem). El recordatorio lleva el botón primario "Escribir mi propuesta" y el enlace "Buscar entre las propuestas"; la página de cupo agotado, la lista de fechas en que se libera cada lugar y el enlace para volver.
+- **Nota del cupo:** en el editor y en la vista previa, en `--color-accent-soft` con radio de control, como las demás notas.
+- **Editor:** los tres campos ocupan todo el ancho del panel, con la ayuda debajo de la etiqueta (`--text-sm`, `--color-muted`, hasta 65ch). El título usa la tipografía del texto; el campo de vínculos, la de números. El texto es un `<textarea>` de 16 líneas, redimensionable en alto. Los errores van debajo de cada campo en `--color-error`, con el borde del campo en el mismo color; los de vínculos, como lista.
+- **Editor visual** (TipTap): con JavaScript, el campo del texto se reemplaza por un área editable que muestra el formato como va a quedar (subtítulos, negrita, cursiva, listas y citas con los mismos estilos que el cuerpo publicado), con el borde, el fondo y el foco de los campos. Sin JavaScript queda el `<textarea>` y la ayuda explica cómo escribir las marcas.
+- **Barra de formato:** una franja en `--color-paper-2` pegada al borde superior del editor, con botones de 44px que llevan solo el ícono de Octicons (título, negrita, cursiva, lista, lista numerada, cita) y su nombre como `aria-label` y texto emergente. El botón del formato aplicado donde está el cursor se marca en `--color-accent-soft` (`aria-pressed`). Sin JavaScript está oculta.
+- **Citas:** en el editor y en el cuerpo publicado, un recuadro en `--color-paper` con filete `--color-rule` en todo el borde, radio de control y texto en `--color-ink-2`.
+- El editor no agrega un renglón vacío al final: un clic debajo del texto deja el cursor en el último renglón, y la barra aplica el formato ahí. Subtítulo, listas y cita son formatos de línea: se aplican a todo el renglón donde está el cursor o la selección, como en cualquier procesador de textos; el texto emergente del botón de subtítulo lo aclara. Cada renglón es un párrafo o un elemento de la lista: Enter, Shift+Enter y los saltos de línea que inserte el navegador o que lleguen al pegar crean un renglón nuevo, nunca un salto dentro del mismo párrafo.
+- **Mensajes del revisor:** un panel con borde `--color-error` sobre el formulario, con el título en `--text-lg` y `--color-error` y el texto de P-0011 o de P-0022. Lleva `role="alert"`.
+- **Vista previa** (después de que el revisor aprobó el texto): el título de la pantalla y su bajada sobre un panel más ancho (52rem) con la propuesta como se va a publicar: título, cuerpo y "Propuestas que menciona" con número y título, sin la ficha ni las acciones. Debajo, la nota del cupo y los botones "Publicar la propuesta" (primario) y "Seguir editando" (secundario).
+- **Espera:** mientras el servidor revisa o publica, el botón pulsado dice "Revisando el lenguaje…" o "Publicando…" y los botones del formulario quedan deshabilitados.
+- **Propuesta publicada:** en el detalle, sobre el panel de la propuesta, un recuadro en `--color-accent-soft` con borde `--color-accent-edge`, como la bienvenida, con `role="status"`.
 
 ### Mi identidad (P-0028)
 

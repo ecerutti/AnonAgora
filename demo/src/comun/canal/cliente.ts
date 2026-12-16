@@ -4,26 +4,11 @@
 import { Agent, request } from 'node:https';
 import { setTimeout as esperar } from 'node:timers/promises';
 import { checkServerIdentity, type PeerCertificate } from 'node:tls';
+import { REINTENTOS_POR_DEFECTO, type PoliticaDeReintentos } from '../reintentos';
 import { esAceptado, type MaterialDelCanal } from './material';
 import { RUTA_DE_COMPROBACION } from './servidor';
 
-export interface PoliticaDeReintentos {
-  /** Pausa antes de cada reintento. */
-  pausasMs: readonly number[];
-  /** Si es verdadero, al agotarse las pausas se sigue reintentando con la última. */
-  repetirUltima?: boolean;
-  /** Plazo total, contando el primer intento. */
-  plazoTotalMs: number;
-  /** Tiempo máximo de cada intento. */
-  tiempoPorIntentoMs: number;
-}
-
-/** Valores por defecto de P-0022 (Decisión 1): 3 reintentos, 500 ms / 1 s / 2 s, 10 s en total. */
-export const REINTENTOS_POR_DEFECTO: PoliticaDeReintentos = {
-  pausasMs: [500, 1000, 2000],
-  plazoTotalMs: 10_000,
-  tiempoPorIntentoMs: 3000,
-};
+export { REINTENTOS_POR_DEFECTO, type PoliticaDeReintentos } from '../reintentos';
 
 /** El otro componente respondió con un error que reintentar no resuelve. */
 export class RechazoDelCanal extends Error {

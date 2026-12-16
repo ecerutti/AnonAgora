@@ -187,8 +187,16 @@ function ListaDeVinculos({ filas, vacia }: { filas: PropuestaVinculada[]; vacia:
   );
 }
 
-/** Detalle de una propuesta vigente. `apoyo` es el estado del apoyo del ciudadano, cuando hay sesión. */
-export function PaginaDetalle(props: { contexto: ContextoDeVista; detalle: DetalleDePropuesta; apoyo?: EstadoDelApoyo }) {
+/**
+ * Detalle de una propuesta vigente. `apoyo` es el estado del apoyo del ciudadano, cuando hay
+ * sesión; `publicada`, si el ciudadano acaba de publicarla (F-AP-08, paso 7).
+ */
+export function PaginaDetalle(props: {
+  contexto: ContextoDeVista;
+  detalle: DetalleDePropuesta;
+  apoyo?: EstadoDelApoyo;
+  publicada?: boolean;
+}) {
   const { contexto, detalle, apoyo } = props;
   const p = detalle.propuesta;
   const conDialogo = contexto.sesion && apoyo?.apoya === true;
@@ -203,6 +211,14 @@ export function PaginaDetalle(props: { contexto: ContextoDeVista; detalle: Detal
       <p class="volver">
         <a href="/">Volver a las propuestas</a>
       </p>
+      {props.publicada ? (
+        <div class="aviso-publicacion" role="status">
+          <p>
+            <strong>Tu propuesta quedó publicada.</strong> Se muestra sin autor y ya cuenta con tu apoyo. No se puede
+            editar ni borrar.
+          </p>
+        </div>
+      ) : null}
       <article class="propuesta" aria-labelledby="t-prop">
         <header class="prop-cab">
           <h1 id="t-prop" class="prop-titulo">

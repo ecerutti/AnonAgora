@@ -10,12 +10,12 @@ por un canal con mTLS (DI-0006):
 - **Aplicación destino** (`aplicacion/`, esquema `participacion`): la plataforma de
   participación. Muestra el listado de propuestas, el detalle de cada una y los términos y
   condiciones, y tiene el registro (frase secreta, tutorial y aceptación de los términos), el
-  ingreso, "Mi identidad", el cierre de sesión y dar y retirar apoyos (F-AP-07). Las
-  propuestas retiradas se muestran como avisos de retiro, fuera del listado, con el total
-  de retiros a la vista y una vista de retiros (P-0033). Crear propuestas todavía no está
-  construido: su control lleva a un aviso.
+  ingreso, "Mi identidad", el cierre de sesión, dar y retirar apoyos (F-AP-07) y crear
+  propuestas (F-AP-08) con el cupo anual sin identidad (P-0030) y el revisor de lenguaje real
+  (P-0011). Las propuestas retiradas se muestran como avisos de retiro, fuera del listado, con
+  el total de retiros a la vista y una vista de retiros (P-0033).
 
-El JavaScript del navegador (`aplicacion/cliente/`) es mínimo y tiene cuatro módulos:
+El JavaScript del navegador (`aplicacion/cliente/`) es mínimo, salvo el editor, y tiene seis módulos:
 
 - `frase.ts` transforma la frase secreta en un hash antes de enviarla (P-0009), de modo que
   el servidor nunca la recibe. Sin JavaScript no se puede registrar ni ingresar.
@@ -24,6 +24,23 @@ El JavaScript del navegador (`aplicacion/cliente/`) es mínimo y tiene cuatro m�
   con su botón.
 - `confirmacion.ts` pide la confirmación del retiro de un apoyo (H-8) en un diálogo modal; sin
   JavaScript, el servidor la pide en una página propia.
+- `editor.ts` reemplaza el campo del texto de una propuesta por un editor visual (TipTap con su
+  extensión de Markdown): muestra el formato mientras se escribe y deja el Markdown en el campo
+  original, que es lo que viaja en el formulario. La barra usa los íconos de `@primer/octicons`,
+  que el servidor incluye en la página. Es el módulo más pesado y solo lo carga el editor; sin
+  JavaScript queda el campo de texto.
+- `espera.ts` deshabilita los botones de un formulario mientras el servidor revisa o publica.
+
+## Revisor de lenguaje
+
+Antes de publicar, la aplicación envía el título y el cuerpo, sin marcas de Markdown, a la API
+de moderación de OpenAI (`omni-moderation-latest`, P-0011), junto con una versión normalizada
+contra la ofuscación (`aplicacion/dominio/normalizacion.ts`, con los transformadores de la
+biblioteca `obscenity`). No envía ningún otro dato. Solo cuentan las categorías que activa
+P-0011. Reintenta con las pausas de P-0022 y, si el servicio no responde, la publicación se
+rechaza sin guardar nada (fail-closed). Los tests usan un revisor falso; la prueba contra la API
+real (`aplicacion/dominio/revisor_real.test.ts`) solo corre si `REVISOR_CLAVE_API` está
+definida, así que el build de la imagen nunca llama a la API.
 
 Los logos de ANSES y ARCA de la verificación simulada (`emisor/estaticos/logos/`) provienen de
 Wikimedia Commons (`ANSES logo20.svg` y `ARCA logo.png`), donde figuran en el dominio público.
@@ -75,7 +92,7 @@ borran al terminar.
 | `COOL_DOWN_MESES` | emisor | 6 | meses que deben pasar entre dos emisiones a la misma persona (P-0015) |
 | `LOTE_TAMANO_MINIMO` | emisor | 10 | emisiones que reúne un lote antes de guardarse (P-0031) |
 | `LOTE_PLAZO_MAXIMO_DIAS` | emisor | 7 | días que un lote puede esperar sin reunir el tamaño mínimo (P-0031) |
-| `ZONA_HORARIA` | emisor | `America/Argentina/Buenos_Aires` | zona horaria del despliegue: define cuándo cambia el día (P-0031) |
+| `ZONA_HORARIA` | los dos | `America/Argentina/Buenos_Aires` | zona horaria del despliegue: define cuándo cambia el día del lote de emisión (P-0031) y del cupo de propuestas (P-0030) |
 | `VIGENCIA_EMISION_PENDIENTE_MINUTOS` | emisor | 60 | tiempo que el emisor espera la confirmación de una emisión entregada (P-0026) |
 | `UMBRAL_SUFIJO_DE_LETRA` | emisor | 10 | pseudónimos ocupados seguidos tras los cuales se agrega la letra de sufijo (P-0025) |
 | `VENCIMIENTO_FLUJO_MINUTOS` | emisor | 10 | inactividad tras la cual vence un registro que todavía no se entregó a la aplicación |
@@ -90,6 +107,7 @@ borran al terminar.
 | `EXPIRACION_SESION_MINUTOS` | aplicación | 60 | inactividad que cierra la sesión (P-0005) |
 | `NOTIFICACION_DE_ACTIVIDAD_MINUTOS` | aplicación | 5 | intervalo mínimo entre avisos de actividad del navegador (P-0027) |
 | `VENTANA_DE_CONFIRMACION_MINUTOS` | aplicación | 10 | tiempo durante el que la aplicación reintenta confirmar una emisión al emisor (P-0026) |
+| `REVISOR_CLAVE_API` | aplicación | (obligatoria) | clave de la API de moderación de OpenAI del revisor de lenguaje (P-0011, secreto) |
 | `SEMBRAR_AL_ARRANCAR` | aplicación | `no` | con `si`, carga los datos iniciales al arrancar si la base no tiene propuestas (DI-0003) |
 | `DIRECTORIO_REGISTROS` | los dos | `registros` | carpeta de los archivos diarios de registro |
 | `RETENCION_REGISTROS_DIAS` | los dos | 7 | días que se conservan los registros (P-0020) |
@@ -169,8 +187,8 @@ Cada servicio se despliega por separado, como en su propio servidor, con su arch
 Compose: `compose.emisor.yml` y `compose.aplicacion.yml`. Cada uno levanta la imagen de su
 servicio con un chequeo de salud en `/salud`, requiere `DATABASE_URL` con la conexión a su
 propia base y las variables del canal, y admite la dirección pública del otro servicio
-(`URL_PUBLICA_APLICACION` el emisor, `URL_PUBLICA_EMISOR` la aplicación). Ninguno recibe las
-variables del otro.
+(`URL_PUBLICA_APLICACION` el emisor, `URL_PUBLICA_EMISOR` la aplicación). La aplicación requiere
+además `REVISOR_CLAVE_API`. Ninguno recibe las variables del otro.
 
 ```sh
 DATABASE_URL=postgres://usuario:clave@servidor-del-emisor:5432/emisor \
@@ -182,7 +200,7 @@ DATABASE_URL=postgres://usuario:clave@servidor-del-emisor:5432/emisor \
 DATABASE_URL=postgres://usuario:clave@servidor-de-la-aplicacion:5432/aplicacion \
   URL_PUBLICA_EMISOR=https://emisor.example \
   URL_INTERNA_EMISOR=https://emisor.red-interna:3444 \
-  CANAL_CLAVE_PRIVADA=... CANAL_CERTIFICADO=... CANAL_CERTIFICADOS_EMISOR=... \
+  CANAL_CLAVE_PRIVADA=... CANAL_CERTIFICADO=... CANAL_CERTIFICADOS_EMISOR=... REVISOR_CLAVE_API=... \
   docker compose -f compose.aplicacion.yml up -d --build
 ```
 
