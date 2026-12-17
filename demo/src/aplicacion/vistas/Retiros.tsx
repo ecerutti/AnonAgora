@@ -1,11 +1,30 @@
 // Vista de retiros (P-0033): a ella lleva el total de retiros del listado. Muestra cada aviso
 // con su número, el título con la causal y la fecha del retiro.
+import type { FilaDeRetiro } from '../datos/propuestas';
 import { mostrarIdentificador } from '../dominio/identificadores';
 import type { VistaDeRetiros } from '../dominio/retiros';
 import { fechaISO, fechaLarga } from './fechas';
 import { Pagina, type ContextoDeVista } from './Pagina';
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+/** Los avisos de retiro: número, título con la causal y fecha del retiro. También la usa la búsqueda. */
+export function ListaDeRetiros({ filas }: { filas: readonly FilaDeRetiro[] }) {
+  return (
+    <ul class="lista-retiros">
+      {filas.map((f) => (
+        <li>
+          <span class="vinc-tit">
+            <span class="pid">{mostrarIdentificador(f.id)}</span> <a href={`/propuestas/${f.id}`}>{f.titulo}</a>
+          </span>
+          <span class="vinc-dato">
+            Retirada el <time datetime={fechaISO(f.fechaRetiro)}>{fechaLarga(f.fechaRetiro)}</time>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const enlaceDePagina = (pagina: number) => (pagina > 1 ? `/retiros?pagina=${pagina}` : '/retiros');
 
 function Resultados({ vista }: { vista: VistaDeRetiros | null }) {
@@ -46,18 +65,7 @@ function Resultados({ vista }: { vista: VistaDeRetiros | null }) {
       <div class="barra-resultados">
         <h2 id="t-res">{plural(vista.total, 'propuesta retirada', 'propuestas retiradas')}</h2>
       </div>
-      <ul class="lista-retiros">
-        {vista.filas.map((f) => (
-          <li>
-            <span class="vinc-tit">
-              <span class="pid">{mostrarIdentificador(f.id)}</span> <a href={`/propuestas/${f.id}`}>{f.titulo}</a>
-            </span>
-            <span class="vinc-dato">
-              Retirada el <time datetime={fechaISO(f.fechaRetiro)}>{fechaLarga(f.fechaRetiro)}</time>
-            </span>
-          </li>
-        ))}
-      </ul>
+      <ListaDeRetiros filas={vista.filas} />
       {paginas > 1 ? (
         <nav class="paginas" aria-label="Páginas de resultados">
           <p>

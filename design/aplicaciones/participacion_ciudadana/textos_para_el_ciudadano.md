@@ -355,6 +355,39 @@ La propuesta va a tener un apoyo menos en el conteo público. Podés volver a ap
 
 **Botones:** Retirar mi apoyo / Cancelar
 
+## Búsqueda y filtros
+
+Textos de la búsqueda y los filtros del listado (F-AP-05, P-0019).
+
+**Campo de búsqueda:** el ejemplo "Buscar propuestas"; para lectores de pantalla, "Buscar en títulos y textos, o por número de propuesta", y como texto emergente, "Palabras del título o del texto, o un número de propuesta". El botón de la lupa se llama "Buscar". **Búsqueda avanzada:** un botón con ícono llamado "Búsqueda avanzada" ("Búsqueda avanzada ({n} filtros activos)" con filtros activos, que además muestra el número sobre el ícono), y el botón "Aplicar filtros".
+
+| Grupo | Opciones y ayudas |
+|---|---|
+| Señales | Tendencia / Emergente |
+| Mis apoyos | Todas / Apoyadas por mí / No apoyadas por mí. Sin sesión: "Para filtrar por tus apoyos, ingresá con tu identidad anónima." |
+| Apoyos | Desde / Hasta |
+| Fecha de publicación | Desde / Hasta |
+| Menciona a | Números de propuesta |
+| Cantidad de vínculos | Desde / Hasta. "Las propuestas que menciona y las que la mencionan." |
+| Retiradas | Ver solo las propuestas retiradas |
+
+**Orden con texto:** "Mejor coincidencia", con la bajada "Ordenadas por coincidencia con lo que buscaste."
+
+**Acceso por número (P-0033):** "Propuesta con el número que buscaste:" o "Aviso de retiro con el número que buscaste:", seguido del número y el título.
+
+**Resultados:** el conteo del listado y el enlace "Quitar la búsqueda y los filtros". Sin resultados: "Ninguna propuesta coincide con la búsqueda" y "Probá con otras palabras o con menos filtros."; si el número buscado existe: "Ninguna otra propuesta coincide con la búsqueda". Con el filtro de retiradas, la bajada es "Las propuestas retiradas por causal legal, de la más reciente a la más antigua." y, sin resultados, "Ninguna propuesta retirada coincide con la búsqueda". Si además hay filtros de participación activos: "Las propuestas retiradas no participan: los filtros de señales, apoyos y vínculos no se les aplican."
+
+**Errores de los filtros:**
+
+| Caso | Texto |
+|---|---|
+| Algo que no es un número de propuesta | “{texto}” no es un número de propuesta. Los números tienen cuatro caracteres, como #8KF2. *(con varios: "“{a}” y “{b}” no son números de propuesta. …")* |
+| Más de 10 propuestas en "Menciona a" | Indicá hasta 10 propuestas. |
+| Cantidad con puntos o comas | Escribí cantidades de apoyos sin puntos ni comas. *(o "de vínculos")* |
+| Rango invertido | El valor de “desde” no puede ser mayor que el de “hasta”. |
+| Fecha inválida | Elegí fechas válidas. |
+| Fechas invertidas | La fecha “desde” no puede ser posterior a la fecha “hasta”. |
+
 ## Creación de propuestas
 
 Textos del flujo de creación (F-AP-08). Si `{cupo_anual}` es 0 (sin límite), se omiten las frases que mencionan los lugares. Con `{cupo_anual}` en 1, las frases pasan al singular ("tu lugar").
@@ -392,6 +425,8 @@ Tu propuesta se publica **sin autor**: no muestra tu identidad anónima ni ning�
 | Título | Hasta {largo_titulo} caracteres. Que se entienda de qué trata. |
 | Texto de la propuesta | Hasta {largo_cuerpo} caracteres. Las direcciones web se muestran como texto, sin enlace. *(Solo sin JavaScript, cuando no hay editor visual:)* Para dar formato, escribí ## al comienzo de un subtítulo, \*\*negrita\*\*, \_cursiva\_, un guion al comienzo de cada elemento de una lista y > al comienzo de una cita. |
 | Propuestas que mencionás (opcional) | Números de otras propuestas, separados por espacios o comas, como #8KF2. Hasta {maximo_vinculos}. |
+
+**Buscador de propuestas para mencionar (H-12)**, debajo del campo de vínculos: "Buscar una propuesta para mencionar", con el ejemplo "Palabras del título o del texto, o un número" y el botón Buscar. Cada resultado tiene el botón "Mencionar", que pasa a "Mencionada" cuando el número ya está en el campo. Sin resultados: "Ninguna propuesta coincide con la búsqueda."
 
 **Barra de formato:** botones con ícono, cuyo nombre (para lectores de pantalla y como texto emergente) es Subtítulo, Negrita, Cursiva, Lista, Lista numerada y Cita. El texto emergente del primero es "Subtítulo: convierte la línea entera".
 

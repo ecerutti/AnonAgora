@@ -11,6 +11,7 @@ import { diaEn } from '../comun/dias';
 import { html } from '../comun/vistas/Documento';
 import { ciudadanoDe, contextoDe, type Entorno, type Pedido } from './cuenta';
 import { diasConsumidos } from './datos/cupo';
+import { buscarVinculables, type PropuestaVinculable } from './datos/busqueda';
 import { propuestasParaVincular, publicarComoCiudadano, RechazoDePropuesta } from './datos/propuestas';
 import {
   BORRADOR_VACIO,
@@ -22,7 +23,7 @@ import {
   type ErroresDelBorrador,
 } from './dominio/borrador';
 import { cupoAgotado, estadoDelCupo, type EstadoDelCupo } from './dominio/cupo';
-import { leerIdentificador } from './dominio/identificadores';
+import { leerIdentificador, mostrarIdentificador } from './dominio/identificadores';
 import { LIMITES_DE_PROPUESTA } from './dominio/parametros';
 import { RevisorNoDisponible } from './dominio/revisor';
 import type { SesionDeCiudadano } from './dominio/sesiones';
@@ -32,12 +33,16 @@ import {
   PaginaEditor,
   PaginaRecordatorio,
   PaginaVistaPrevia,
+  type BusquedaDeVinculos,
   type ResultadoDelRevisor,
 } from './vistas/Creacion';
 
 /** Huella del título y el cuerpo que aprobó el revisor: la sesión guarda esto, no el texto. */
 const huella = (borrador: Borrador) =>
   createHash('sha256').update(JSON.stringify([borrador.titulo.trim(), borrador.cuerpo.trim()]), 'utf8').digest();
+
+/** Resultados del buscador de propuestas para mencionar (H-12). */
+const VINCULABLES_POR_BUSQUEDA = 8;
 
 /** Ningún borrador válido ocupa tanto: título, cuerpo y vínculos, codificados en el formulario. */
 const TAMANO_MAXIMO_DEL_PEDIDO = 512 * 1024;
@@ -61,6 +66,25 @@ export function montarCreacion(app: Hono<Entorno>, dep: DependenciasAplicacion):
     const { errores, ids } = revisarBorrador(borrador, limites, vinculables);
     return { errores, ids, vinculables };
   };
+
+  /**
+   * Buscador de propuestas para mencionar (H-12): por texto o por número, solo vigentes,
+   * porque un aviso de retiro no se puede vincular (P-0033).
+   */
+  const buscarParaMencionar = async (texto: string): Promise<PropuestaVinculable[]> => {
+    const limpio = texto.trim().slice(0, 200);
+    if (!limpio) return [];
+    const numero = /^\S+$/.test(limpio) ? leerIdentificador(limpio) : null;
+    return buscarVinculables(dep.base, limpio, numero, VINCULABLES_POR_BUSQUEDA);
+  };
+
+  // Con JavaScript, el editor busca sin recargar la página: el borrador queda en el navegador.
+  app.get('/propuestas/vinculables', async (c) => {
+    c.header('Cache-Control', 'no-store');
+    const sesion = c.get('sesion');
+    if (sesion?.tipo !== 'ciudadano') return c.json({ error: 'sin_sesion' }, 401);
+    return c.json({ resultados: await buscarParaMencionar(c.req.query('q') ?? '') });
+  });
 
   // El aviso de la publicación se muestra una sola vez, en el detalle de la propuesta publicada.
   app.use(async (c, next) => {
@@ -103,9 +127,23 @@ export function montarCreacion(app: Hono<Entorno>, dep: DependenciasAplicacion):
 
     const cupo = await cupoDe(sesion);
     if (cupoAgotado(cupo)) return pagina(c, <PaginaCupoAgotado contexto={contexto} cupo={cupo} desde={borrador.desde} />);
-    const editor = (opciones: { errores?: ErroresDelBorrador; revisor?: ResultadoDelRevisor } = {}, estado: 200 | 400 = 200) =>
+    const editor = (
+      opciones: { errores?: ErroresDelBorrador; revisor?: ResultadoDelRevisor; vinculables?: BusquedaDeVinculos } = {},
+      estado: 200 | 400 = 200,
+    ) =>
       pagina(c, <PaginaEditor contexto={contexto} borrador={borrador} limites={limites} cupo={cupo} {...opciones} />, estado);
 
+    // Sin JavaScript, buscar una propuesta para mencionar o mencionar una de los resultados
+    // vuelve al mismo editor, con el borrador que viajó en el formulario (H-10, H-12).
+    const agregar = typeof campos['agregar'] === 'string' ? leerIdentificador(campos['agregar']) : null;
+    if (accion === 'buscar' || agregar !== null) {
+      const texto = typeof campos['buscar_vinculo'] === 'string' ? campos['buscar_vinculo'].slice(0, 200) : '';
+      if (agregar !== null && !leerVinculos(borrador.vinculos).ids.includes(agregar)) {
+        borrador.vinculos = [borrador.vinculos.trim(), mostrarIdentificador(agregar)].filter(Boolean).join(' ');
+      }
+      const vinculables: BusquedaDeVinculos = { texto, resultados: texto.trim() ? await buscarParaMencionar(texto) : null };
+      return editor({ vinculables });
+    }
     if (accion !== 'revisar' && accion !== 'publicar') return editor();
     const { errores, ids, vinculables } = await revisar(borrador);
     if (hayErrores(errores)) return editor({ errores }, 400);

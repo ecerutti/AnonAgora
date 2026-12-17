@@ -85,4 +85,31 @@ export const migracionesAplicacion: Record<string, Migration> = {
       await base.schema.createIndex('cupo_dia').on('cupo').column('dia').execute();
     },
   },
+  '0005_busqueda': {
+    async up(base: Kysely<any>) {
+      // Búsqueda por texto (P-0019): full-text en español sobre título y cuerpo, con el título
+      // ponderado por encima del cuerpo. El texto se normaliza antes de pasar por el
+      // diccionario, igual en las propuestas que en lo que escribe quien busca: minúsculas,
+      // sin tildes y con la ñ como n, para que la búsqueda no dependa de cómo se escribió.
+      // El lematizador del español sí depende de la tilde de -ción y -sión ("jubilación" y
+      // "jubilaciones" comparten raíz, "jubilacion" no), así que se repone en el singular.
+      await sql`
+        create function texto_de_busqueda(texto text) returns text
+        language sql immutable parallel safe
+        return regexp_replace(
+          translate(lower(texto), 'áéíóúàèìòùäëïöüâêîôûñ', 'aeiouaeiouaeiouaeioun'),
+          '([cs])ion\\M', '\\1ión', 'g'
+        )
+      `.execute(base);
+      // La columna se calcula sola: un retiro, que reescribe título y cuerpo con los textos de
+      // la causal (P-0023), también reescribe lo que se encuentra al buscar.
+      await sql`
+        alter table propuestas add column busqueda tsvector generated always as (
+          setweight(to_tsvector('spanish'::regconfig, texto_de_busqueda(titulo)), 'A') ||
+          setweight(to_tsvector('spanish'::regconfig, texto_de_busqueda(cuerpo)), 'B')
+        ) stored
+      `.execute(base);
+      await sql`create index propuestas_busqueda on propuestas using gin (busqueda)`.execute(base);
+    },
+  },
 };

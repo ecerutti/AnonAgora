@@ -22,6 +22,7 @@ await build({
     confirmacion: 'aplicacion/cliente/confirmacion.ts',
     editor: 'aplicacion/cliente/editor.ts',
     espera: 'aplicacion/cliente/espera.ts',
+    vincular: 'aplicacion/cliente/vincular.ts',
   },
   outdir: 'dist/estaticos/aplicacion/js',
   bundle: true,

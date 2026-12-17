@@ -275,10 +275,10 @@ export async function cantidadDePropuestas(base: Base): Promise<number> {
 
 /**
  * Acceso único a las propuestas vigentes (P-0033): las que no tienen causal de retiro
- * registrada. Toda función de participación (listado, ranking, señales, búsqueda, filtros)
- * parte de acá, para que un aviso de retiro nunca se trate como una propuesta.
+ * registrada. Toda función de participación (listado, ranking, señales, búsqueda, filtros,
+ * vínculos para el editor) parte de acá, para que un aviso de retiro nunca se trate como una propuesta.
  */
-const propuestasVigentes = (base: Base) => base.selectFrom('propuestas as p').where('p.retirada_por', 'is', null);
+export const propuestasVigentes = (base: Base) => base.selectFrom('propuestas as p').where('p.retirada_por', 'is', null);
 
 export interface FilaDelListado {
   id: string;

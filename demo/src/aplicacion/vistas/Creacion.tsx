@@ -3,7 +3,8 @@
 // `textos_para_el_ciudadano.md`, sección "Creación de propuestas".
 import octicons from '@primer/octicons';
 import { raw } from 'hono/html';
-import type { Borrador, ErroresDelBorrador } from '../dominio/borrador';
+import type { PropuestaVinculable } from '../datos/busqueda';
+import { leerVinculos, type Borrador, type ErroresDelBorrador } from '../dominio/borrador';
 import type { EstadoDelCupo } from '../dominio/cupo';
 import { mostrarIdentificador } from '../dominio/identificadores';
 import type { LimitesDePropuesta } from '../dominio/parametros';
@@ -15,6 +16,7 @@ import { Pagina, type ContextoDeVista } from './Pagina';
 
 export const SCRIPT_DEL_EDITOR = '/estaticos/aplicacion/js/editor.js';
 export const SCRIPT_DE_LA_ESPERA = '/estaticos/aplicacion/js/espera.js';
+export const SCRIPT_DE_VINCULOS = '/estaticos/aplicacion/js/vincular.js';
 
 const miles = (n: number) => n.toLocaleString('es-AR');
 const propuestas = (n: number) => `${n} ${n === 1 ? 'propuesta' : 'propuestas'}`;
@@ -158,6 +160,72 @@ const BOTONES_DE_FORMATO = [
 
 const iconoDeFormato = (nombre: string) => raw(octicons[nombre]!.toSVG({ class: 'ico-formato', focusable: 'false' }));
 
+/** Lo que se buscó para mencionar y sus resultados; null si todavía no se buscó nada (H-12). */
+export interface BusquedaDeVinculos {
+  texto: string;
+  resultados: PropuestaVinculable[] | null;
+}
+
+const apoyosDe = (n: number) => `${n} ${n === 1 ? 'apoyo' : 'apoyos'}`;
+
+/**
+ * Buscador de propuestas para mencionar (H-12), dentro del campo de vínculos. Sin JavaScript,
+ * Buscar y Mencionar envían el formulario con el borrador y vuelven al editor; con JavaScript
+ * (`cliente/vincular.ts`), buscan y agregan el número sin salir de la página.
+ */
+function BuscadorDeVinculos({ busqueda, mencionadas }: { busqueda: BusquedaDeVinculos | undefined; mencionadas: string[] }) {
+  const resultados = busqueda?.resultados ?? null;
+  return (
+    <div class="buscador-vinculos" data-buscador-vinculos>
+      <label for="buscar-vinculo">Buscar una propuesta para mencionar</label>
+      <div class="fila-busqueda">
+        <input
+          id="buscar-vinculo"
+          name="buscar_vinculo"
+          type="search"
+          value={busqueda?.texto ?? ''}
+          maxlength={200}
+          autocomplete="off"
+          placeholder="Palabras del título o del texto, o un número"
+        />
+        <button type="submit" name="accion" value="buscar" class="boton" formnovalidate>
+          Buscar
+        </button>
+      </div>
+      <div class="resultados-vinculos" aria-live="polite" data-resultados-vinculos>
+        {resultados === null ? null : resultados.length === 0 ? (
+          <p class="ayuda-filtro">Ninguna propuesta coincide con la búsqueda.</p>
+        ) : (
+          <ul class="lista-vinculables">
+            {resultados.map((r) => {
+              const ya = mencionadas.includes(r.id);
+              return (
+                <li>
+                  <span class="vinc-tit">
+                    <span class="pid">{mostrarIdentificador(r.id)}</span> {r.titulo}
+                  </span>
+                  <span class="vinc-dato">{apoyosDe(r.apoyos)}</span>
+                  <button
+                    type="submit"
+                    name="agregar"
+                    value={r.id}
+                    class="boton"
+                    formnovalidate
+                    disabled={ya}
+                    aria-label={`${ya ? 'Mencionada' : 'Mencionar'}: ${mostrarIdentificador(r.id)}`}
+                  >
+                    {ya ? 'Mencionada' : 'Mencionar'}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** F-AP-08, paso 3: el editor. */
 export function PaginaEditor(props: {
   contexto: ContextoDeVista;
@@ -166,11 +234,17 @@ export function PaginaEditor(props: {
   cupo: EstadoDelCupo;
   errores?: ErroresDelBorrador;
   revisor?: ResultadoDelRevisor;
+  vinculables?: BusquedaDeVinculos;
 }) {
   const { borrador, limites, cupo } = props;
   const errores = props.errores ?? {};
   return (
-    <Pagina {...props.contexto} titulo="Nueva propuesta" seccion="nueva" scripts={[SCRIPT_DEL_EDITOR, SCRIPT_DE_LA_ESPERA]}>
+    <Pagina
+      {...props.contexto}
+      titulo="Nueva propuesta"
+      seccion="nueva"
+      scripts={[SCRIPT_DEL_EDITOR, SCRIPT_DE_LA_ESPERA, SCRIPT_DE_VINCULOS]}
+    >
       <section class="panel paso" aria-labelledby="t-paso">
         <h1 id="t-paso">Nueva propuesta</h1>
         <p>
@@ -180,6 +254,11 @@ export function PaginaEditor(props: {
         <NotaDelCupo cupo={cupo} />
         {props.revisor ? <MensajeDelRevisor resultado={props.revisor} /> : null}
         <form class="campos" action="/propuestas/nueva" method="post" data-espera>
+          {/* Enter en un campo revisa la propuesta, como antes de existir el buscador de vínculos:
+              el envío implícito usa el primer botón del formulario. */}
+          <button type="submit" name="accion" value="revisar" class="visually-hidden" tabindex={-1} aria-hidden="true" data-espera="Revisando el lenguaje…">
+            Revisar la propuesta
+          </button>
           {borrador.desde ? <input type="hidden" name="desde" value={borrador.desde} /> : null}
           <div class="campo campo-ancho">
             <label for="titulo">Título</label>
@@ -264,6 +343,7 @@ export function PaginaEditor(props: {
                 ))}
               </ul>
             ) : null}
+            <BuscadorDeVinculos busqueda={props.vinculables} mencionadas={leerVinculos(borrador.vinculos).ids} />
           </div>
           <p>
             Al revisarla, un revisor automático controla el lenguaje, no las ideas. Para eso, el texto se envía a{' '}

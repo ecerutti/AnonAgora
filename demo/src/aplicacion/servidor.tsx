@@ -2,6 +2,7 @@
 // condiciones, registro, ingreso y sesión (en `cuenta.tsx`), apoyos (en `apoyos.tsx`),
 // creación de propuestas (en `creacion.tsx`), estáticos, chequeo de salud y páginas de estado.
 import { Hono } from 'hono';
+import { diaEn } from '../comun/dias';
 import type { Kysely } from 'kysely';
 import type { ClienteDelCanal, PoliticaDeReintentos } from '../comun/canal/cliente';
 import { encabezadosDeSeguridad, estaticos, soloDesdeElPropioSitio } from '../comun/http';
@@ -19,12 +20,27 @@ import {
   propuestasRetiradas,
   vinculosDePropuesta,
 } from './datos/propuestas';
+import {
+  cantidadDeVinculos,
+  coincidenciasDeTexto,
+  propuestasApoyadas,
+  propuestasQueMencionan,
+  retiradasQueCoinciden,
+} from './datos/busqueda';
 import type { Credenciales } from './dominio/credencial';
 import { armarAviso, armarDetalle } from './dominio/detalle';
 import type { MinimosDeLaFrase } from './dominio/frase';
 import type { Revisor } from './dominio/revisor';
 import { leerIdentificador } from './dominio/identificadores';
-import { armarListado, leerOrden, leerPagina, type Listado } from './dominio/listado';
+import {
+  direccionDelListado,
+  filtrarYOrdenar,
+  leerCriterios,
+  leerOrdenDeBusqueda,
+  numeroBuscado,
+  paginar,
+} from './dominio/busqueda';
+import { clasificarFilas, leerPagina } from './dominio/listado';
 import { armarVistaDeRetiros, type VistaDeRetiros } from './dominio/retiros';
 import { PARAMETROS_DEL_RANKING, PROPUESTAS_POR_PAGINA } from './dominio/parametros';
 import { inicioDeVentanaDeTendencia } from './dominio/ranking';
@@ -34,7 +50,7 @@ import type { EventoAplicacion } from './registro';
 import { ErrorInterno, NoEncontrada } from './vistas/Estados';
 import { PaginaAvisoDeRetiro, PaginaDetalle, type EstadoDelApoyo } from './vistas/Detalle';
 import { PaginaRetiros } from './vistas/Retiros';
-import { PaginaListado } from './vistas/Listado';
+import { PaginaListado, type PropuestaDelNumero, type ResultadosDelListado } from './vistas/Listado';
 import { PaginaTerminos } from './vistas/Terminos';
 
 export interface DependenciasAplicacion {
@@ -80,34 +96,80 @@ export function crearServidorAplicacion(dep: DependenciasAplicacion): Hono<Entor
   // Crear propuestas (F-AP-08). Va antes del detalle: `/propuestas/nueva` no es un número.
   montarCreacion(app, dep);
 
+  // Listado (F-AP-04), con la búsqueda y los filtros (F-AP-05) en la misma dirección.
   app.get('/', async (c) => {
     const contexto = contextoDe(c, dep);
     const sesion = c.get('sesion');
+    const { criterios, errores, textos } = leerCriterios((campo) => c.req.query(campo));
+    const orden = leerOrdenDeBusqueda(c.req.query('orden'), criterios);
+    const pagina = leerPagina(c.req.query('pagina'));
+    // Sin errores, la dirección se lleva a su forma canónica: sin los campos vacíos que deja
+    // el formulario, para que el historial y los enlaces muestren solo lo que se buscó.
+    // El orden de los campos no importa.
+    const canonica = direccionDelListado(criterios, orden, pagina);
+    const ordenados = (consulta: string) => [...new URLSearchParams(consulta)].map(([k, v]) => `${k}=${v}`).sort().join('&');
+    const recibida = new URL(c.req.url).search;
+    if (Object.keys(errores).length === 0 && ordenados(recibida) !== ordenados(canonica.replace(/^\/\??/, ''))) {
+      return c.redirect(canonica, 302);
+    }
     // La bienvenida con el pseudónimo se muestra una sola vez (P-0028).
     const bienvenida = sesion?.tipo === 'ciudadano' && sesion.bienvenidaPendiente ? sesion.pseudonimo : undefined;
     if (sesion?.tipo === 'ciudadano') sesion.bienvenidaPendiente = false;
-    const orden = leerOrden(c.req.query('orden'));
-    const pagina = leerPagina(c.req.query('pagina'));
     const ahora = dep.reloj.ahora();
-    let listado: Listado | null;
+    let resultados: ResultadosDelListado | null;
     let retiradas: number | null;
+    let numero: PropuestaDelNumero | null = null;
     try {
-      const [filas, cantidad] = await Promise.all([
-        propuestasConConteos(dep.base, inicioDeVentanaDeTendencia(ahora, PARAMETROS_DEL_RANKING)),
+      const buscado = numeroBuscado(criterios);
+      const [cantidad, delNumero] = await Promise.all([
         cantidadDeRetiros(dep.base),
+        buscado === null ? undefined : datosDePropuesta(dep.base, buscado),
       ]);
-      listado = armarListado(filas, ahora, PARAMETROS_DEL_RANKING, orden, pagina, PROPUESTAS_POR_PAGINA);
       retiradas = cantidad;
+      if (buscado !== null && delNumero) numero = { id: buscado, titulo: delNumero.titulo, retirada: delNumero.retirada };
+      if (criterios.retiradas) {
+        // Los avisos de retiro (P-0033): solo el texto y las fechas, que acá son las del retiro.
+        const avisos = (await retiradasQueCoinciden(dep.base, criterios.texto)).filter((f) => {
+          const dia = diaEn(dep.zonaHoraria, f.fechaRetiro);
+          return (criterios.fechas.desde === null || dia >= criterios.fechas.desde) && (criterios.fechas.hasta === null || dia <= criterios.fechas.hasta);
+        });
+        resultados = { tipo: 'retiradas', vista: armarVistaDeRetiros(avisos, pagina, PROPUESTAS_POR_PAGINA) };
+      } else {
+        const filas = clasificarFilas(
+          await propuestasConConteos(dep.base, inicioDeVentanaDeTendencia(ahora, PARAMETROS_DEL_RANKING)),
+          ahora,
+          PARAMETROS_DEL_RANKING,
+        );
+        const conSesion = sesion?.tipo === 'ciudadano' ? sesion : undefined;
+        const [coincidencias, mencionan, vinculos, apoyadas] = await Promise.all([
+          criterios.texto !== '' ? coincidenciasDeTexto(dep.base, criterios.texto) : undefined,
+          criterios.menciona.length ? propuestasQueMencionan(dep.base, criterios.menciona) : undefined,
+          criterios.vinculos.desde !== null || criterios.vinculos.hasta !== null ? cantidadDeVinculos(dep.base) : undefined,
+          // Solo con sesión: las apoyadas se reconocen con la clave de apoyos de la sesión (P-0029).
+          conSesion && criterios.misApoyos !== 'todas'
+            ? propuestasApoyadas(dep.base, conSesion.claves.claveDeApoyos, filas.map((f) => f.id))
+            : undefined,
+        ]);
+        const elegidas = filtrarYOrdenar(filas, criterios, { coincidencias, mencionan, vinculos, apoyadas }, orden, dep.zonaHoraria);
+        resultados = { tipo: 'propuestas', listado: paginar(elegidas, pagina, PROPUESTAS_POR_PAGINA) };
+      }
     } catch (error) {
       dep.registro.registrar('error_interno', describirError(error));
-      listado = null;
+      resultados = null;
       retiradas = null;
     }
     return c.html(
       html(
-        <PaginaListado contexto={contexto} orden={orden} listado={listado} retiradas={retiradas} bienvenida={bienvenida} />,
+        <PaginaListado
+          contexto={contexto}
+          orden={orden}
+          busqueda={{ criterios, errores, textos, numero }}
+          resultados={resultados}
+          retiradas={retiradas}
+          bienvenida={bienvenida}
+        />,
       ),
-      listado ? 200 : 503,
+      resultados ? 200 : 503,
     );
   });
 

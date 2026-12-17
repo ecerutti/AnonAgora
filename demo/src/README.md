@@ -13,15 +13,19 @@ por un canal con mTLS (DI-0006):
   ingreso, "Mi identidad", el cierre de sesión, dar y retirar apoyos (F-AP-07) y crear
   propuestas (F-AP-08) con el cupo anual sin identidad (P-0030) y el revisor de lenguaje real
   (P-0011). Las propuestas retiradas se muestran como avisos de retiro, fuera del listado, con
-  el total de retiros a la vista y una vista de retiros (P-0033).
+  el total de retiros a la vista y una vista de retiros (P-0033). El listado tiene la búsqueda y
+  los filtros (F-AP-05, P-0019): full-text en español con PostgreSQL, sobre una columna que la
+  base calcula con el texto normalizado (sin tildes ni ñ, con la tilde de -ción y -sión
+  repuesta para el lematizador; migración `0005_busqueda`), y la búsqueda por número y el
+  filtro de retiradas para llegar a los avisos (P-0033).
 
-El JavaScript del navegador (`aplicacion/cliente/`) es mínimo, salvo el editor, y tiene seis módulos:
+El JavaScript del navegador (`aplicacion/cliente/`) es mínimo, salvo el editor, y tiene siete módulos:
 
 - `frase.ts` transforma la frase secreta en un hash antes de enviarla (P-0009), de modo que
   el servidor nunca la recibe. Sin JavaScript no se puede registrar ni ingresar.
 - `sesion.ts` cierra la pantalla cuando la sesión vence por inactividad (P-0027).
-- `orden.ts` reordena el listado al elegir un criterio; sin JavaScript, el selector funciona
-  con su botón.
+- `orden.ts` reordena el listado al elegir un criterio, sin perder la búsqueda ni los filtros;
+  sin JavaScript, el selector funciona con su botón.
 - `confirmacion.ts` pide la confirmación del retiro de un apoyo (H-8) en un diálogo modal; sin
   JavaScript, el servidor la pide en una página propia.
 - `editor.ts` reemplaza el campo del texto de una propuesta por un editor visual (TipTap con su
@@ -30,6 +34,9 @@ El JavaScript del navegador (`aplicacion/cliente/`) es mínimo, salvo el editor,
   que el servidor incluye en la página. Es el módulo más pesado y solo lo carga el editor; sin
   JavaScript queda el campo de texto.
 - `espera.ts` deshabilita los botones de un formulario mientras el servidor revisa o publica.
+- `vincular.ts` busca, desde el editor, propuestas para mencionar y agrega su número al campo de
+  vínculos sin recargar la página (H-12); sin JavaScript, el formulario lleva el borrador y el
+  servidor devuelve el mismo editor con los resultados.
 
 ## Revisor de lenguaje
 
